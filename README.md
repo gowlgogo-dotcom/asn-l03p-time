@@ -2,7 +2,19 @@
 
 Latihan SKD berbahasa Indonesia. Direktori public berisi antarmuka dan sembilan soal contoh orisinal. Jalankan dengan `python3 -m http.server 3000 --directory public`. Latihan gratis berjalan di browser, memakai waktu perangkat, dan menyimpan 30 hasil terakhir per nama pengguna di perangkat itu. Hindari komputer bersama. Nilai latihan ini tidak cocok untuk sertifikasi.
 
-## Firebase khusus ASN
+## Firebase Hosting gratis (Spark)
+
+Dengan Node.js 22 atau 24 dan akun Firebase yang memiliki izin Hosting, jalankan `node scripts/hosting.mjs` dari akar repositori. Skrip menggunakan Firebase CLI yang terpasang atau menjalankan CLI resmi melalui npx. Gunakan sesi Google Cloud Shell terotorisasi atau jalankan `firebase login` terlebih dahulu.
+
+Skrip mencari tepat satu proyek bernama **ASN L03P TIME**, memeriksa situs default, dan menghentikan proses jika ada rilis lain. Publikasi hanya mencakup latihan gratis, riwayat lokal, pembahasan, dan bantuan. Login, layanan berlangganan dan pembayaran tidak aktif. Skrip tidak mengubah paket tagihan, aturan Firestore, maupun Functions. URL ditampilkan setelah keempat berkas publik sesuai dengan hasil build.
+
+Untuk menguji tanpa memublikasikan, jalankan `node --test scripts/hosting.test.mjs`. Untuk menjalankan emulator dengan Firebase CLI yang sudah terpasang, gunakan
+
+```sh
+cd "$(node scripts/hosting.mjs --build)" && firebase emulators:start --only hosting --project demo-asn
+```
+
+## Firebase khusus ASN dengan backend
 
 1. Gunakan proyek baru khusus ASN dengan penagihan untuk Functions, Firestore Native dan Hosting. Periksa ID dan situs default sebelum deploy. Aturan Firestore menolak seluruh akses klien langsung. Cloud Functions memeriksa sesi untuk setiap operasi privat.
 2. Aktifkan Firebase Authentication Email/Password dan Email Link. Buat akun administrator secara privat dengan alias internal `admin@participants.invalid` dan sandi acak yang kuat. Username pada situs adalah `admin`. Catat UID. Daftarkan domain Hosting sebagai authorized domain dan arahkan tautan masuk email ke halaman utama yang menangani mode signIn dan oobCode.

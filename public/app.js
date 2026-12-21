@@ -1,3 +1,6 @@
+const practiceOnly =
+  document.documentElement.hasAttribute("data-asn-practice") ||
+  location.hostname.endsWith(".preview.chatgpt.site");
 const $ = (id) => document.getElementById(id),
   main = document.querySelector("main"),
   esc = (x) =>
@@ -32,6 +35,7 @@ function say(s) {
 }
 window.onunhandledrejection = (e) => say(e.reason.message);
 async function api(action, p = {}) {
+  if (practiceOnly) throw Error("Fitur ini memerlukan server akun.");
   const r = await fetch("/api", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -56,13 +60,13 @@ async function api(action, p = {}) {
   return x.result;
 }
 function nav() {
+  $("account").hidden = practiceOnly;
   $("account").textContent = me.user || "Masuk";
   $("menu").innerHTML = [
     "Beranda",
-    "Paket saya",
+    ...(practiceOnly ? [] : ["Paket saya"]),
     "Riwayat",
-    "Transaksi",
-    "Komunitas",
+    ...(practiceOnly ? [] : ["Transaksi", "Komunitas"]),
     "Bantuan",
     ...(me.admin ? ["Admin"] : []),
   ]
@@ -99,6 +103,7 @@ function tick() {
 function draw(i = exam.i) {
   exam.i = i;
   localStorage.exam = JSON.stringify(exam);
+  $("account").hidden = practiceOnly;
   $("menu").innerHTML = "";
   $("account").disabled = true;
   const { items, answers } = exam,
@@ -200,7 +205,7 @@ async function go(p) {
   clearInterval(timer);
   nav();
   main.innerHTML = "<p>Memuat…</p>";
-  if (localStorage.session)
+  if (!practiceOnly && localStorage.session)
     try {
       me = await api("me");
     } catch (e) {
@@ -226,6 +231,14 @@ async function go(p) {
         .join("") || card("Belum ada hasil ujian."));
     return;
   }
+  if (p === "Bantuan" && practiceOnly) {
+    main.innerHTML = card(
+      "<h2>Bantuan latihan</h2><p>Gunakan nomor soal untuk berpindah dan memeriksa jawaban. Waktu terus berjalan jika halaman ditutup. Buka kembali di browser yang sama untuk melanjutkan.</p><p>Jawaban TWK dan TIU yang benar bernilai 5. Bobot TKP berkisar dari 1 hingga 5. Soal kosong bernilai 0.</p><p>Browser ini menyimpan 30 hasil terakhir. Buka Riwayat untuk membaca pembahasan.</p>" +
+        btn("Buka riwayat", "go('Riwayat')"),
+    );
+    return;
+  }
+  if (practiceOnly) return home();
   if (p === "Bantuan") {
     main.innerHTML =
       card(
@@ -246,13 +259,6 @@ async function go(p) {
     return;
   }
   if (!me.user || p === "Akun") {
-    if (location.hostname.endsWith(".preview.chatgpt.site")) {
-      main.innerHTML = card(
-        "<h2>Pratinjau latihan gratis</h2><p>Akun, transaksi, dan grup memerlukan server Firebase. Jangan masukkan data pribadi di pratinjau.</p>" +
-          btn("Kembali ke beranda", "go('Beranda')"),
-      );
-      return;
-    }
     main.innerHTML = me.user
       ? card("Masuk sebagai " + esc(me.user) + " " + btn("Keluar", "logout()"))
       : card(
@@ -421,16 +427,23 @@ async function resetAdmin() {
   say(message);
   go("Akun");
 }
-if (recovery.get("mode") === "signIn" && recovery.has("oobCode")) {
+if (
+  !practiceOnly &&
+  recovery.get("mode") === "signIn" &&
+  recovery.has("oobCode")
+) {
   history.replaceState(null, "", "/");
   main.innerHTML = card(
     '<h2>Pemulihan admin</h2><label>Sandi baru (minimal 8 karakter)<input type="password" autocomplete="new-password" id="newpass"></label>' +
       btn("Simpan sandi", "resetAdmin()", "primary"),
   );
-} else if (exam) {
+} else if (exam && (!practiceOnly || !exam.id)) {
   begin(exam);
-  if (localStorage.session)
+  if (!practiceOnly && localStorage.session)
     api("me").then((x) => {
       me = x;
     });
-} else go("Beranda");
+} else {
+  exam = null;
+  go("Beranda");
+}

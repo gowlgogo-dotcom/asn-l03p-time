@@ -1,0 +1,88 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { chooseProject, publish, stage } from "./hosting.mjs";
+
+const asn = { displayName: "ASN L03P TIME", projectId: "asn-l03p-time-12345" };
+const previous = { displayName: "GO JAPAN", projectId: "go-japan" };
+const folder = stage();
+const read = (name) => readFileSync(join(folder, "public", name), "utf8");
+
+test("Memilih hanya satu proyek ASN dan menolak target yang meragukan", () => {
+  assert.equal(chooseProject([previous, asn]), asn.projectId);
+  for (const list of [
+    [previous],
+    [asn, asn],
+    [{ ...asn, projectId: previous.projectId }],
+    [{ displayName: asn.displayName }],
+    [{ ...asn, resources: { hostingSite: previous.projectId } }],
+  ]) {
+    assert.throws(() => chooseProject(list));
+  }
+});
+test("Paket Spark berisi empat aset publik, tanpa konfigurasi server", () => {
+  assert.deepEqual(readdirSync(join(folder, "public")).sort(), [
+    "app.js",
+    "bank.js",
+    "index.html",
+    "style.css",
+  ]);
+  assert.match(read("index.html"), /data-asn-practice/);
+  const config = JSON.parse(
+    readFileSync(join(folder, "firebase.json"), "utf8"),
+  );
+  assert.deepEqual(Object.keys(config).sort(), ["emulators", "hosting"]);
+  assert.equal(config.hosting.rewrites, undefined);
+});
+
+function mock(released = false) {
+  const calls = [];
+  const run = (dir, cmd, ...args) => {
+    assert.equal(dir, folder);
+    if (cmd === "projects:list") return [previous, asn];
+    assert.deepEqual(args.slice(-2), ["--project", asn.projectId]);
+    calls.push(cmd);
+    const name = "projects/123/sites/" + asn.projectId;
+    if (cmd === "hosting:sites:list")
+      return { sites: [{ name, type: "DEFAULT_SITE" }] };
+    if (cmd === "hosting:channel:list")
+      return {
+        channels: released
+          ? [{ name: name + "/channels/live", release: {} }]
+          : [],
+      };
+    assert.equal(cmd, "deploy");
+    assert.deepEqual(args.slice(0, 2), ["--only", "hosting"]);
+  };
+  return { run, calls };
+}
+test("Menolak penimpaan situs lain dan respons tidak pasti", async () => {
+  for (const [released, status] of [
+    [true, 200],
+    [true, 404],
+    [false, 200],
+    [false, 500],
+  ]) {
+    const { run, calls } = mock(released);
+    await assert.rejects(
+      publish(folder, run, async () => new Response("Situs lain", { status })),
+      /dibatalkan/,
+    );
+    assert(!calls.includes("deploy"));
+  }
+});
+test("Simulasi rilis hanya Hosting dan pemeriksaan isi situs", async () => {
+  const { run, calls } = mock();
+  const url = "https://" + asn.projectId + ".web.app/";
+  const files = [];
+  const result = await publish(folder, run, async (target) => {
+    assert(target.startsWith(url));
+    if (!calls.includes("deploy")) return new Response("", { status: 404 });
+    const file = new URL(target).pathname.slice(1) || "index.html";
+    files.push(file);
+    return new Response(read(file));
+  });
+  assert.equal(result, url);
+  assert.deepEqual(files.sort(), readdirSync(join(folder, "public")).sort());
+});

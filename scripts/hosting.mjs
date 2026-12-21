@@ -1,0 +1,162 @@
+import { spawnSync } from "node:child_process";
+import { readFileSync, mkdirSync, writeFileSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { setTimeout as wait } from "node:timers/promises";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const marker = '<html lang="id" data-asn-practice>';
+const assets = ["index.html", "app.js", "style.css", "bank.js"];
+
+export function chooseProject(projects) {
+  const matches = projects.filter(
+    (p) =>
+      p.displayName
+        ?.trim()
+        .replace(/[-_ ]+/g, " ")
+        .toUpperCase() === "ASN L03P TIME",
+  );
+  if (matches.length !== 1)
+    throw Error(
+      "Perlu tepat satu proyek Firebase bernama ASN L03P TIME. Ditemukan " +
+        matches.length +
+        ".",
+    );
+  const { projectId: id, resources, state } = matches[0];
+  if (
+    typeof id !== "string" ||
+    !/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(id) ||
+    /go-?japan/.test(id) ||
+    (resources?.hostingSite && resources.hostingSite !== id) ||
+    (state && state !== "ACTIVE")
+  )
+    throw Error("Proyek atau situs default tidak sesuai untuk ASN.");
+  return id;
+}
+
+// Stage only the named public files in a fresh directory, without functions or rules.
+export function stage() {
+  const folder = mkdtempSync(join(tmpdir(), "asn-spark-"));
+  const { headers } = JSON.parse(
+    readFileSync(join(root, "firebase.json"), "utf8"),
+  ).hosting;
+  const config = {
+    hosting: { public: "public", headers },
+    emulators: {
+      hosting: { host: "127.0.0.1", port: 5127 },
+      ui: { enabled: false },
+    },
+  };
+  mkdirSync(join(folder, "public"));
+  for (const name of assets) {
+    let contents = readFileSync(join(root, "public", name), "utf8");
+    if (name === "index.html") {
+      contents = contents.replace('<html lang="id">', marker);
+      if (!contents.includes(marker))
+        throw Error("Gagal mengaktifkan mode latihan.");
+    }
+    writeFileSync(join(folder, "public", name), contents);
+  }
+  writeFileSync(join(folder, "firebase.json"), JSON.stringify(config, null, 2));
+  return folder;
+}
+
+function cli(cwd, ...args) {
+  const opts = { cwd, encoding: "utf8" };
+  let out = spawnSync(
+    "firebase",
+    [...args, "--non-interactive", "--json"],
+    opts,
+  );
+  if (out.error?.code === "ENOENT") {
+    out = spawnSync(
+      "npx",
+      [
+        "--yes",
+        "firebase-tools@16.0.1",
+        ...args,
+        "--non-interactive",
+        "--json",
+      ],
+      opts,
+    );
+  }
+  if (out.error) throw out.error;
+  let reply;
+  try {
+    reply = JSON.parse(out.stdout);
+  } catch {
+    throw Error(
+      "Firebase CLI gagal menjalankan " +
+        args[0] +
+        ". Periksa versi Node dan koneksi.",
+    );
+  }
+  if (out.status !== 0 || reply.status !== "success")
+    throw Error(reply.error || "Firebase gagal menjalankan " + args[0]);
+  return reply.result;
+}
+
+export async function publish(folder, run = cli, get = fetch) {
+  const id = chooseProject(run(folder, "projects:list"));
+  const firebase = (...args) => run(folder, ...args, "--project", id);
+  console.log("Proyek ASN:", id);
+  const { sites } = firebase("hosting:sites:list");
+  if (!sites.length) firebase("hosting:sites:create", id);
+  else if (
+    !sites.some(
+      (site) =>
+        site.name.endsWith("/sites/" + id) && site.type === "DEFAULT_SITE",
+    )
+  )
+    throw Error("Tidak ada situs default yang cocok.");
+  const url = "https://" + id + ".web.app/";
+  const request = (path) =>
+    get(url + path + "?asn=" + Date.now(), {
+      redirect: "error",
+      signal: AbortSignal.timeout(12000),
+    });
+  const { channels } = firebase("hosting:channel:list", "--site", id);
+  const hasRelease = channels.some(
+    (c) => c.name.endsWith("/channels/live") && c.release,
+  );
+  const response = await request("");
+  const empty = !hasRelease && response.status === 404;
+  if (!empty && (!response.ok || !(await response.text()).includes(marker)))
+    throw Error(
+      "Situs tidak kosong atau tidak dapat diperiksa. Publikasi dibatalkan.",
+    );
+  firebase("deploy", "--only", "hosting");
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const results = await Promise.all(
+      assets.map(async (name) => {
+        const r = await request(name === "index.html" ? "" : name);
+        return (
+          r.ok &&
+          (await r.text()) ===
+            readFileSync(join(folder, "public", name), "utf8")
+        );
+      }),
+    );
+    if (results.every(Boolean)) return url;
+    await wait(2500);
+  }
+  throw Error("Deployment selesai, tetapi isi situs belum terverifikasi.");
+}
+
+if (
+  process.argv[1] &&
+  pathToFileURL(process.argv[1]).href === import.meta.url
+) {
+  try {
+    const folder = stage();
+    if (process.argv[2] === "--build") console.log(folder);
+    else if (!process.argv[2])
+      console.log("Situs terverifikasi:", await publish(folder));
+    else throw Error("Opsi tidak dikenal.");
+  } catch (e) {
+    console.error(e.message);
+    process.exitCode = 1;
+  }
+}
