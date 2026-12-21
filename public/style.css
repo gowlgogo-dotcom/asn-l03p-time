@@ -1,0 +1,271 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f3f6fb;
+  color: #132d50;
+  font:
+    16px/1.55 system-ui,
+    sans-serif;
+}
+.wrap {
+  width: min(1120px, 92%);
+  margin: auto;
+}
+header {
+  background: #0c2445;
+  color: white;
+  padding: 18px 0;
+}
+strong {
+  letter-spacing: 0.6px;
+  font-size: 18px;
+}
+i {
+  display: inline-block;
+  background: #3174f5;
+  border-radius: 10px;
+  color: white;
+  font: bold 22px system-ui;
+  padding: 3px 9px;
+  margin-right: 6px;
+}
+small,
+label {
+  font-size: 13px;
+  color: #586e87;
+}
+header small {
+  color: #b9d5ff;
+  font-size: 10px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+nav {
+  background: white;
+  border-bottom: 1px solid #dce4ed;
+}
+nav .wrap {
+  display: flex;
+  overflow: auto;
+  gap: 24px;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  border-radius: 10px;
+  border: 1px solid #d7e0ee;
+  background: white;
+  color: inherit;
+  padding: 11px 16px;
+  max-width: 100%;
+}
+button {
+  cursor: pointer;
+  transition: 0.18s;
+  font-weight: 600;
+  font-size: 14px;
+  margin: 3px 0;
+}
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px #112e5020;
+  border-color: #699cf6;
+}
+nav button {
+  white-space: nowrap;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 3px solid transparent;
+  padding: 16px 1px;
+  margin: 0;
+  color: #64758b;
+}
+nav .active {
+  color: #1b5ddb;
+  border-color: currentColor;
+}
+.primary,
+header button,
+.picked {
+  background: #195de1;
+  color: white;
+  border-color: transparent;
+}
+main {
+  padding: 32px 0;
+  min-height: 72vh;
+}
+article,
+.hero {
+  padding: 26px;
+  border-radius: 18px;
+  margin-bottom: 18px;
+  overflow-wrap: anywhere;
+  background: white;
+  border: 1px solid #e1e8f1;
+  box-shadow: 0 5px 16px #12315706;
+}
+.hero {
+  background: linear-gradient(115deg, #102e59, #184993);
+  color: white;
+  position: relative;
+  padding: 38px 4%;
+  isolation: isolate;
+}
+.hero svg {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 43%;
+  z-index: -1;
+}
+.hero p {
+  color: #d1def2;
+  max-width: 55%;
+}
+.hero button {
+  color: #10376b;
+  padding: 14px 22px;
+}
+.hero small {
+  color: #b7d7ff;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0 0 16px;
+}
+h1 {
+  font-size: clamp(28px, 4vw, 43px);
+  line-height: 1.2;
+  letter-spacing: -1px;
+  margin-top: 12px;
+}
+h2 {
+  font-size: 22px;
+  margin-top: 16px;
+}
+p {
+  color: #526680;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+.chip {
+  background: #eaf1ff;
+  color: #1d58bb;
+  display: inline-block;
+  padding: 7px 12px;
+  font-weight: 750;
+  font-size: 14px;
+  border-radius: 8px;
+}
+.grid article:nth-child(2) .chip {
+  background: #e2f7f4;
+  color: #087868;
+}
+.grid article:nth-child(3) .chip {
+  background: #f2ebff;
+  color: #7443bd;
+}
+.grid h3 {
+  margin: 18px 0 6px;
+}
+.grid button,
+.choice,
+input,
+textarea,
+select {
+  width: 100%;
+  margin-top: 10px;
+}
+.choice {
+  text-align: left;
+  padding: 16px;
+  font-size: 16px;
+}
+.choice b {
+  margin-right: 14px;
+}
+img {
+  max-width: min(100%, 420px);
+  display: block;
+}
+textarea {
+  min-height: 300px;
+}
+#toast:not(:empty) {
+  position: fixed;
+  bottom: 25px;
+  left: 5%;
+  background: #132d50;
+  color: white;
+  border-radius: 12px;
+  padding: 15px;
+  max-width: 90%;
+}
+footer {
+  padding: 18px 0;
+  color: #64758b;
+  font-size: 13px;
+  border-top: 1px solid #dbe4ef;
+}
+#clock {
+  font: bold 23px monospace;
+}
+.n {
+  padding: 9px;
+  min-width: 40px;
+}
+.now {
+  outline: 2px solid orange;
+}
+summary {
+  cursor: pointer;
+  padding: 10px;
+}
+details {
+  border-bottom: 1px solid #dde5ef;
+}
+@media (max-width: 760px) {
+  .grid {
+    display: block;
+  }
+  .hero svg {
+    opacity: 0.28;
+    width: 70%;
+  }
+  .hero p {
+    max-width: 100%;
+  }
+  .hero,
+  article {
+    padding: 20px;
+  }
+  strong {
+    font-size: 14px;
+  }
+  nav .wrap {
+    gap: 18px;
+  }
+  main {
+    padding-top: 18px;
+  }
+  header small {
+    display: none;
+  }
+}
