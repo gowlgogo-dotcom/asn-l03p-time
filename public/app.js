@@ -75,7 +75,22 @@ function nav() {
 }
 const illustration = `<svg viewBox="0 0 440 280" aria-hidden="true"><circle cx="251" cy="172" r="142" fill="#2860ae"/><circle cx="319" cy="87" r="37" fill="#ffd083"/><path fill="#457ac2" d="M0 280Q50 152 135 218T440 134V280"/><path fill="#133b77" d="M0 280Q135 202 235 240T440 191V280"/><path stroke="#e9efff" stroke-width="3" d="M208 100V21"/><path fill="#fa5360" d="M209 22q20 -8 49 2v16h-49"/><path fill="white" d="M209 38q20 -8 49 2v15q-29 -10 -49 -2"/><path fill="#9dbfea" d="M55 264V160H360V264"/><path fill="#193f77" d="M69 177h276v76H69"/><path stroke="#e1ecff" stroke-width="15" d="M81 171v80m36 0v-80m182 0v80m36 0v-80"/><path fill="#103161" d="M119 144H297V260H119"/><path stroke="#f1f6ff" stroke-width="20" d="M139 145v106m46 0V145m46 0v106m46 0V145"/><path fill="#fff" d="M96 152v-14L208 78l112 60v14"/><path fill="#739cda" d="M123 136l85-46 85 46"/><circle fill="#ffd083" cx="208" cy="119" r="10"/><path fill="#c5dbfa" d="M111 250h194v10h16v10h15v10H80v-10h15v-10h16"/></svg>`;
 function home() {
-  main.innerHTML = `<section class="hero">${illustration}<small>SIMULASI GRATIS &nbsp; • &nbsp; SKD CPNS</small><h1>Latihan SKD terpadu</h1><p>Uji kemampuanmu dalam 9 menit. Kerjakan 9 soal TWK, TIU, dan TKP, lalu pelajari pembahasannya.</p>${btn("Mulai simulasi  →", "start()")}</section><div class="row"><h2>Latihan per materi</h2>${btn("Lihat riwayat", "go('Riwayat')")}</div><div class="grid">${types.map((t, i) => card(`<div class="row"><span class="chip">${t}</span><small>03 soal · 3 menit</small></div><h3>${names[i]}</h3>${btn("Mulai latihan", `start('${t}')`)}`)).join("")}</div>`;
+  main.innerHTML = `<section class="hero">${illustration}
+    <small>SIMULASI GRATIS &nbsp; • &nbsp; SKD CPNS</small>
+    <h1>Latihan SKD terpadu</h1>
+    <p>Kerjakan 30 soal TWK, 35 TIU, dan 45 TKP dalam 100 menit. Lihat nilai dan pembahasan setelah selesai.</p>
+    <div class="actions">${btn("Mulai simulasi  →", "fullExam()")}${btn("Latihan cepat · 9 menit", "start()", "secondary")}</div>
+    </section>
+    <div class="row"><h2>Latihan per materi</h2>${btn("Lihat riwayat", "go('Riwayat')")}</div>
+    <div class="grid">${types.map((t, i) => card(`<div class="row"><span class="chip">${t}</span><small>3 soal · 3 menit</small></div><h3>${names[i]}</h3>${btn("Mulai latihan", `start('${t}')`)}`)).join("")}</div>
+    <small>Soal latihan mandiri, bukan soal resmi BKN. Hasil latihan gratis tersimpan di browser ini.</small>`;
+}
+function fullExam() {
+  begin({
+    items: simulation(),
+    title: "Simulasi SKD · 110 soal",
+    end: Date.now() + 100 * 60000,
+  });
 }
 function start(type) {
   const items = bank.filter((x) => !type || x.type === type);
@@ -86,10 +101,18 @@ function start(type) {
   });
 }
 function begin(data) {
-  exam = { i: 0, answers: [], storageKey: key(), ...data };
+  exam = {
+    i: 0,
+    answers: [],
+    flags: [],
+    revision: 0,
+    storageKey: key(),
+    ...data,
+  };
   draw();
   clearInterval(timer);
   timer = setInterval(tick, 500);
+  scrollTo(0, 0);
   tick();
 }
 function tick() {
@@ -100,42 +123,73 @@ function tick() {
     .join(":");
   if (!n) finish(true);
 }
+function chooseAnswer(j) {
+  if (Date.now() >= exam.end) return tick();
+  exam.answers[exam.i] = j;
+  const { id, answers } = exam;
+  const revision = ++exam.revision;
+  draw();
+  if (id)
+    api("save", { id, answers, revision }).catch(() => {
+      if (exam?.id === id)
+        say(
+          "Jawaban ada di perangkat ini. Sinkronisasi gagal, periksa koneksi.",
+        );
+    });
+}
+function flag() {
+  exam.flags[exam.i] = !exam.flags[exam.i];
+  draw();
+}
 function draw(i = exam.i) {
+  const moved = exam.i !== i;
   exam.i = i;
   localStorage.exam = JSON.stringify(exam);
   $("account").hidden = practiceOnly;
   $("menu").innerHTML = "";
   $("account").disabled = true;
-  const { items, answers } = exam,
-    x = items[i];
-  main.innerHTML =
-    card(
-      `<div class="row"><span class="chip">${x.type} · Soal ${i + 1} dari ${items.length}</span><span id="clock"></span></div><h2>${esc(x.q)}</h2>${x.options.map((o, j) => `<button class="choice ${answers[i] === j ? "picked" : ""}" onclick="exam.answers[${i}]=${j};draw()"><b>${"ABCDE"[j]}</b>${esc(o)}</button>`).join("")}<br><br><div class="row">${i ? btn("← Sebelumnya", "draw(" + (i - 1) + ")") : ""}${i < items.length - 1 ? btn("Berikutnya →", "draw(" + (i + 1) + ")", "primary") : btn("Selesai", "finish()", "primary")}</div>`,
-    ) +
-    card(
-      `<p>${answers.filter(Number.isInteger).length} terjawab</p>` +
-        items
-          .map((_, k) =>
-            btn(
-              k + 1,
-              "draw(" + k + ")",
-              "n " +
-                (answers[k] != null ? "picked " : "") +
-                (i === k ? "now" : ""),
-            ),
-          )
-          .join(" "),
-    );
+  const { items, answers, flags } = exam,
+    x = items[i],
+    done = answers.filter(Number.isInteger).length;
+  main.innerHTML = `<div class="exam-layout">
+    <article class="question">
+    <div class="row"><span class="chip">${x.type} · Soal ${i + 1} dari ${items.length}</span><span id="clock"></span></div>
+    <progress max="${items.length}" value="${done}" aria-label="Soal terjawab"></progress>
+    <h2>${esc(x.q)}</h2>
+    ${x.options.map((o, j) => `<button class="choice ${answers[i] === j ? "picked" : ""}" aria-pressed="${answers[i] === j}" onclick="chooseAnswer(${j})"><b>${"ABCDE"[j]}</b>${esc(o)}</button>`).join("")}
+    <div class="row exam-actions">
+    ${i ? btn("← Kembali", "draw(" + (i - 1) + ")") : ""}
+    ${btn(flags[i] ? "★ Ditandai" : "☆ Tandai", "flag()", flags[i] ? "flagged" : "")}
+    ${i < items.length - 1 ? btn("Berikutnya →", "draw(" + (i + 1) + ")", "primary") : btn("Selesai", "finish()", "primary")}
+    </div></article>
+    <article class="navigator"><h3>Navigasi soal</h3>
+    <p>${done} terjawab · ${items.length - done} kosong<br>${flags.filter(Boolean).length} ditandai</p>
+    <div class="numbers">${items.map((_, k) => btn(k + 1, "draw(" + k + ")", "n " + (flags[k] ? "flagged " : answers[k] != null ? "picked " : "") + (i === k ? "now" : ""))).join("")}</div>
+    ${btn("Kumpulkan jawaban", "finish()", "submit")}
+    </article></div>`;
+  if (moved) scrollTo(0, 0);
+  if (exam.end > Date.now()) tick();
 }
+let submitting = false;
 const key = () => "history-" + (me.user || "guest");
 async function finish(auto) {
-  if (!auto && !confirm("Kumpulkan jawaban sekarang?")) return;
+  if (!exam || submitting) return;
+  const left = exam.items.length - exam.answers.filter(Number.isInteger).length;
+  if (
+    !auto &&
+    !confirm(
+      `Kumpulkan sekarang? ${left} soal kosong dan ${exam.flags.filter(Boolean).length} ditandai.`,
+    )
+  )
+    return;
+  submitting = true;
   clearInterval(timer);
   const { title, items, id, answers } = exam;
   let result;
   try {
     result = id ? await api("finish", { id, answers }) : score(items, answers);
   } catch (e) {
+    submitting = false;
     say(e.message);
     main.innerHTML = card(
       "Jawaban belum terkirim. " +
@@ -144,13 +198,18 @@ async function finish(auto) {
     );
     return;
   }
-  if (!id)
-    localStorage[exam.storageKey] = JSON.stringify(
-      [
+  submitting = false;
+  if (!id) {
+    try {
+      const entries = [
         { title, result, time: Date.now() },
         ...JSON.parse(localStorage[exam.storageKey] || "[]"),
-      ].slice(0, 30),
-    );
+      ].slice(0, 30);
+      localStorage[exam.storageKey] = JSON.stringify(entries);
+    } catch {
+      say("Penyimpanan browser penuh. Hasil ini tidak tersimpan.");
+    }
+  }
   closeTest();
   review({ title, result });
 }
@@ -158,6 +217,7 @@ function closeTest() {
   exam = null;
   delete localStorage.exam;
   $("account").disabled = false;
+  page = "Beranda";
   nav();
   home();
 }
@@ -174,7 +234,7 @@ function review({ title, result }) {
     result
       .map((x, i) =>
         card(
-          `<b>${i + 1}. ${esc(x.q)}</b><p>Jawabanmu · ${esc(x.options[x.answer] || "Kosong")} (+${x.value})</p><b>Jawaban terbaik · ${esc(x.options[x.points.indexOf(5)])}</b><p>${esc(x.why)}</p>`,
+          `<small>${esc(x.type)}</small><br><b>${i + 1}. ${esc(x.q)}</b><p>Jawabanmu · ${esc(x.options[x.answer] || "Kosong")} (+${x.value})</p><b>Jawaban terbaik · ${esc(x.options[x.points.indexOf(5)])}</b><p>${esc(x.why)}</p>`,
         ),
       )
       .join("") +
@@ -196,11 +256,14 @@ async function logout() {
   } finally {
     delete localStorage.session;
     me = {};
+    reportOrders = [];
+    historyList = [];
     go("Beranda");
   }
 }
 async function go(p) {
   if (exam) return;
+  scrollTo(0, 0);
   page = p;
   clearInterval(timer);
   nav();
@@ -304,18 +367,19 @@ async function go(p) {
   if (p === "Admin" && me.admin) {
     const r = await api("report");
     if (page !== p) return;
+    reportOrders = r.orders;
     const paid = r.orders.filter((x) =>
       ["Aktif", "Disetujui"].includes(x.status),
     );
     main.innerHTML =
       card(
-        `<h2>Penerimaan terverifikasi</h2><h1>${money(paid.reduce((n, x) => n + x.price, 0))}</h1>${paid.length} pembayaran dari ${r.orders.length} transaksi`,
+        `<h2>Penerimaan terverifikasi</h2><h1>${money(paid.reduce((n, x) => n + x.price, 0))}</h1>${paid.length} pembayaran dari ${r.orders.length} transaksi<br>${btn("Unduh laporan CSV", "downloadReport()")}`,
       ) +
       card(
         "<h3>Pesan bantuan</h3>" +
           r.rooms
             .filter((x) => x.id !== "group")
-            .map((x) => btn(x.id, `chat('${x.id}')`))
+            .map((x) => btn(x.user || x.id, `chat('${x.id}')`))
             .join(" "),
       ) +
       card(
@@ -323,6 +387,48 @@ async function go(p) {
       ) +
       orders(r.orders, true);
   }
+}
+let reportOrders = [];
+function downloadReport() {
+  const rows = [
+    [
+      "Transaksi",
+      "Peserta",
+      "Dibuat (UTC)",
+      "Status",
+      "Diverifikasi (UTC)",
+      "Penerimaan (Rp)",
+    ],
+    ...reportOrders.map((row) => [
+      row.id,
+      row.user,
+      new Date(row.time).toISOString(),
+      row.status,
+      row.verified ? new Date(row.verified).toISOString() : "",
+      ["Aktif", "Disetujui"].includes(row.status) ? row.price : 0,
+    ]),
+  ];
+  const csv = rows
+    .map((row) =>
+      row
+        .map(
+          (value) =>
+            '"' +
+            String(value)
+              .replace(/^[=+@-]/, "'$&")
+              .replaceAll('"', '""') +
+            '"',
+        )
+        .join(","),
+    )
+    .join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob(["\ufeff", csv], { type: "text/csv;charset=utf-8" }),
+  );
+  a.download = "laporan-asn-" + new Date().toISOString().slice(0, 10) + ".csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 function quick() {
   const q = $("ask").value.toLowerCase();

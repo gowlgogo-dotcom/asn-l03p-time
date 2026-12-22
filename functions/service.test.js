@@ -1,8 +1,13 @@
+process.env.GCLOUD_PROJECT = "demo-asn";
 const test = require("node:test"),
   assert = require("node:assert/strict");
 test(
   "access and purchase lifecycle",
-  { skip: !process.env.FIRESTORE_EMULATOR_HOST },
+  {
+    skip:
+      !process.env.FIRESTORE_EMULATOR_HOST ||
+      !process.env.FIREBASE_STORAGE_EMULATOR_HOST,
+  },
   async () => {
     assert.match(
       process.env.FIRESTORE_EMULATOR_HOST,
@@ -24,17 +29,52 @@ test(
     for (const uid of ["student", "boss", "other"])
       await db
         .doc("sessions/" + uid)
-        .set({ token: uid, user: uid, expires: Date.now() + 60000 });
+        .set({
+          tokenHash: require("node:crypto")
+            .createHash("sha256")
+            .update(uid)
+            .digest("hex"),
+          user: uid,
+          expires: Date.now() + 60000,
+        });
     await assert.rejects(member("report"));
     await assert.rejects(member("me", { token: "old" }));
     await assert.rejects(member("chat", { room: "group" }));
+    await assert.rejects(
+      member("pay", {
+        data: "data:image/png;base64,AAAA",
+        price: 10000,
+        days: 30,
+      }),
+    );
+    const png = await require("sharp")({
+      create: { width: 12, height: 12, channels: 3, background: "white" },
+    })
+      .png()
+      .toBuffer();
     await member("pay", {
-      data: "data:image/png;base64,AAAA",
+      data: "data:image/png;base64," + png.toString("base64"),
       price: 10000,
       days: 30,
     });
     const { id } = (await admin("report")).orders[0];
     await assert.rejects(member("proof", { id }));
+    assert.match(await admin("proof", { id }), /^data:image\/jpeg;base64,/);
+    assert.equal((await db.doc("proofs/" + id).get()).exists, false);
+    const host = process.env.FIREBASE_STORAGE_EMULATOR_HOST;
+    const url =
+      "http://" +
+      host +
+      "/v0/b/demo-asn.firebasestorage.app/o/proofs%2F" +
+      id +
+      ".jpg?alt=media";
+    assert.equal((await fetch(url)).status, 403);
+    const docUrl =
+      "http://" +
+      process.env.FIRESTORE_EMULATOR_HOST +
+      "/v1/projects/demo-asn/databases/(default)/documents/orders/" +
+      id;
+    assert.equal((await fetch(docUrl)).status, 403);
     await assert.rejects(member("approve", { id }));
     await admin("approve", { id });
     await assert.rejects(admin("approve", { id }));
@@ -64,6 +104,19 @@ test(
     const submission = { id: exam.id, answers: [1] };
     assert.equal((await member("finish", submission))[0].value, 5);
     await assert.rejects(member("finish", submission));
+    const another = await member("start", { id: pack.id });
+    const save = { id: another.id, revision: 2, answers: [1] };
+    await assert.rejects(call("other", "save", save));
+    assert.equal(await member("save", save), true);
+    assert.equal(
+      await member("save", { ...save, revision: 1, answers: [0] }),
+      false,
+    );
+    await db.doc("tests/" + another.id).update({ end: Date.now() - 10000 });
+    assert.equal(
+      (await member("finish", { id: another.id, answers: [0] }))[0].value,
+      5,
+    );
     await member("logout");
     await assert.rejects(member("me"));
   },

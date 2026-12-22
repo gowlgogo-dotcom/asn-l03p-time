@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { chooseProject, publish, stage } from "./hosting.mjs";
+import { chooseProject, publish, stage, setupWeb } from "./hosting.mjs";
 
-const asn = { displayName: "ASN L03P TIME", projectId: "asn-l03p-time-12345" };
+const asn = { displayName: "ASN L03P TIME", projectId: "asn-l03p-time" };
 const previous = { displayName: "GO JAPAN", projectId: "go-japan" };
 const folder = stage();
 const read = (name) => readFileSync(join(folder, "public", name), "utf8");
@@ -13,6 +13,7 @@ test("Memilih hanya satu proyek ASN dan menolak target yang meragukan", () => {
   assert.equal(chooseProject([previous, asn]), asn.projectId);
   for (const list of [
     [previous],
+    [{ ...asn, projectId: "asn-l03p-time-other" }],
     [asn, asn],
     [{ ...asn, projectId: previous.projectId }],
     [{ displayName: asn.displayName }],
@@ -21,11 +22,12 @@ test("Memilih hanya satu proyek ASN dan menolak target yang meragukan", () => {
     assert.throws(() => chooseProject(list));
   }
 });
-test("Paket Spark berisi empat aset publik, tanpa konfigurasi server", () => {
+test("Paket Spark berisi lima aset publik, tanpa konfigurasi server", () => {
   assert.deepEqual(readdirSync(join(folder, "public")).sort(), [
     "app.js",
     "bank.js",
     "index.html",
+    "simulation.js",
     "style.css",
   ]);
   assert.match(read("index.html"), /data-asn-practice/);
@@ -85,4 +87,19 @@ test("Simulasi rilis hanya Hosting dan pemeriksaan isi situs", async () => {
   });
   assert.equal(result, url);
   assert.deepEqual(files.sort(), readdirSync(join(folder, "public")).sort());
+});
+test("Pendaftaran web tidak menggandakan aplikasi dan hanya menyetel Authentication ASN", () => {
+  for (const existing of [true, false]) {
+    const calls = [];
+    setupWeb((dir, cmd, ...args) => {
+      assert.deepEqual(args.slice(-2), ["--project", "asn-l03p-time"]);
+      calls.push([cmd, ...args.slice(0, -2)]);
+      if (cmd === "apps:list") return existing ? [{ appId: "app" }] : [];
+    });
+    assert.deepEqual(calls, [
+      ["apps:list", "WEB"],
+      ...(existing ? [] : [["apps:create", "WEB", "ASN L03P TIME"]]),
+      ["deploy", "--only", "auth"],
+    ]);
+  }
 });

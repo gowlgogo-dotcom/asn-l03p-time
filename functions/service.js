@@ -1,7 +1,9 @@
 const { initializeApp } = require("firebase-admin/app");
 const { getAuth } = require("firebase-admin/auth");
 const { getFirestore } = require("firebase-admin/firestore");
-const { randomUUID } = require("node:crypto");
+const { randomUUID, createHash } = require("node:crypto");
+const { storeProof, readProof } = require("./proofs");
+const digest = (value) => createHash("sha256").update(value).digest("hex");
 initializeApp();
 const db = getFirestore(),
   auth = getAuth(),
@@ -90,7 +92,7 @@ async function run(req) {
         password.length >= 8,
       "Gunakan 4–24 huruf kecil, angka atau garis bawah dan minimal 8 karakter sandi",
     );
-    let email = user + "@participants.invalid";
+    const email = user + "@participants.invalid";
     if (user === "admin") {
       check(a === "login");
       check((await auth.getUser(env.ADMIN_UID)).email === email);
@@ -103,7 +105,7 @@ async function run(req) {
     const token = randomUUID();
     await db
       .doc("sessions/" + uid)
-      .set({ token, user, expires: Date.now() + 86400000 });
+      .set({ tokenHash: digest(token), user, expires: Date.now() + 86400000 });
     return { uid, token };
   }
   const { uid, token } = req.body;
@@ -111,7 +113,10 @@ async function run(req) {
   const session = db.doc("sessions/" + uid),
     s = await read(session);
   check(
-    s && s.token === token && s.expires > Date.now(),
+    s &&
+      typeof token === "string" &&
+      s.tokenHash === digest(token) &&
+      s.expires > Date.now(),
     "Sesi berakhir. Masuk kembali.",
   );
   const admin = uid === env.ADMIN_UID,
@@ -123,7 +128,8 @@ async function run(req) {
     tests = db.collection("tests");
   if (a === "logout")
     return db.runTransaction(async (t) => {
-      if ((await t.get(session)).data()?.token === token) t.delete(session);
+      if ((await t.get(session)).data()?.tokenHash === digest(token))
+        t.delete(session);
       return true;
     });
   if (a === "me")
@@ -148,18 +154,19 @@ async function run(req) {
         /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(data),
       "Periksa paket dan bukti JPG/PNG maksimal 600 KB",
     );
-    const ref = orders.doc(),
-      batch = db.batch();
-    batch.create(ref, {
-      uid,
-      user: s.user,
-      price,
-      days,
-      time: Date.now(),
-      status: "Menunggu",
-    });
-    batch.create(db.doc("proofs/" + ref.id), { data });
-    await batch.commit();
+    const ref = orders.doc();
+    await storeProof(
+      ref,
+      {
+        uid,
+        user: s.user,
+        price,
+        days,
+        time: Date.now(),
+        status: "Menunggu",
+      },
+      data,
+    );
     return true;
   }
   if (a === "activate") {
@@ -189,7 +196,9 @@ async function run(req) {
       );
       const time = Date.now();
       await posts.add({ user: s.user, message, time });
-      await thread.set({ time });
+      await thread.set(admin ? { time } : { time, user: s.user }, {
+        merge: true,
+      });
     }
     return (await list(posts.orderBy("time", "desc").limit(60))).reverse();
   }
@@ -197,7 +206,7 @@ async function run(req) {
     check(premium && valid(id));
     const { title, items } = await read(packs.doc(id)),
       ref = tests.doc(),
-      end = Date.now() + items.length * 60000;
+      end = Date.now() + (items.length === 110 ? 100 : items.length) * 60000;
     await ref.set({ uid, title, end, items });
     return {
       id: ref.id,
@@ -206,19 +215,44 @@ async function run(req) {
       items: items.map(({ type, q, options }) => ({ type, q, options })),
     };
   }
+  if (a === "save") {
+    check(
+      valid(id) &&
+        Array.isArray(answers) &&
+        answers.length <= 110 &&
+        answers.every(
+          (x) => x === null || (Number.isInteger(x) && x >= 0 && x < 5),
+        ) &&
+        Number.isSafeInteger(req.body.revision),
+    );
+    return db.runTransaction(async (t) => {
+      const ref = tests.doc(id),
+        test = (await t.get(ref)).data();
+      check(
+        test?.uid === uid &&
+          !test.result &&
+          answers.length <= test.items.length,
+      );
+      if (Date.now() > test.end || req.body.revision <= (test.revision || 0))
+        return false;
+      t.update(ref, { answers, revision: req.body.revision });
+      return true;
+    });
+  }
   if (a === "finish") {
     check(valid(id) && Array.isArray(answers));
     return db.runTransaction(async (t) => {
       const ref = tests.doc(id),
         test = (await t.get(ref)).data();
       check(test?.uid === uid && !test.result);
+      const submitted =
+        Date.now() <= test.end + 5000 ? answers : test.answers || [];
       const result = test.items.map((x, i) => {
         const answer =
-          Date.now() <= test.end + 5000 &&
-          Number.isInteger(answers[i]) &&
-          answers[i] >= 0 &&
-          answers[i] < 5
-            ? answers[i]
+          Number.isInteger(submitted[i]) &&
+          submitted[i] >= 0 &&
+          submitted[i] < 5
+            ? submitted[i]
             : null;
         return { ...x, answer, value: x.points[answer] || 0 };
       });
@@ -232,8 +266,7 @@ async function run(req) {
       orders: await list(orders),
       rooms: await list(db.collection("rooms").orderBy("time", "desc")),
     };
-  if (a === "proof" && valid(id))
-    return (await read(db.doc("proofs/" + id))).data;
+  if (a === "proof" && valid(id)) return readProof(orders.doc(id));
   if (["approve", "reject"].includes(a) && valid(id))
     return db.runTransaction(async (t) => {
       const ref = orders.doc(id),
@@ -271,7 +304,16 @@ async function run(req) {
         "Format soal salah",
       );
     }
-    await packs.add({ title: data.title, items: data.items });
+    await packs.add({
+      title: data.title.trim().slice(0, 150),
+      items: data.items.map(({ type, q, options, points, why }) => ({
+        type,
+        q,
+        options,
+        points,
+        why,
+      })),
+    });
     return true;
   }
   check(false);

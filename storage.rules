@@ -1,0 +1,9 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Proofs are uploaded and fetched only by the verified server routes.
+    match /{file=**} {
+      allow read, write: if false;
+    }
+  }
+}

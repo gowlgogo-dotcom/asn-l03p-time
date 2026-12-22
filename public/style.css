@@ -269,3 +269,73 @@ details {
     display: none;
   }
 }
+.actions,
+.exam-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.hero .secondary {
+  color: white;
+  background: #0d2d59a3;
+  border-color: #ffffff75;
+}
+.exam-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 350px;
+  gap: 20px;
+  align-items: start;
+}
+.exam-actions {
+  margin-top: 24px;
+}
+progress {
+  margin-top: 18px;
+  width: 100%;
+  accent-color: #195de1;
+  height: 9px;
+}
+.numbers {
+  max-height: 44vh;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(40px, 1fr));
+  padding: 5px;
+  gap: 5px;
+}
+.numbers .n {
+  margin: 0;
+  padding: 9px 5px;
+}
+.numbers .now {
+  outline: 3px solid #172e57;
+  outline-offset: 1px;
+}
+.flagged {
+  background: #fff1cd;
+  color: #804000;
+  border: 1px solid #d39510;
+}
+.navigator .submit {
+  margin-top: 18px;
+  width: 100%;
+}
+@media (max-width: 860px) {
+  .exam-layout {
+    display: block;
+  }
+  .question,
+  .navigator {
+    padding: 16px;
+  }
+  .question h2 {
+    font-size: 18px;
+  }
+  .exam-actions button {
+    padding: 10px;
+    font-size: 13px;
+  }
+  .exam-actions {
+    gap: 4px;
+  }
+}

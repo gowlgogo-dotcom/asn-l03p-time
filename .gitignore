@@ -4,3 +4,8 @@ node_modules/
 *debug.log
 *account*.json
 *.pem
+.agents/skills/
+*.local.json
+*.service-account.json
+*credentials*.json
+.runtimeconfig.json

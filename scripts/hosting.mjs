@@ -7,32 +7,26 @@ import { setTimeout as wait } from "node:timers/promises";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const marker = '<html lang="id" data-asn-practice>';
-const assets = ["index.html", "app.js", "style.css", "bank.js"];
+const assets = [
+  "index.html",
+  "app.js",
+  "style.css",
+  "bank.js",
+  "simulation.js",
+];
+const projectId = "asn-l03p-time";
 
 export function chooseProject(projects) {
-  const matches = projects.filter(
-    (p) =>
-      p.displayName
-        ?.trim()
-        .replace(/[-_ ]+/g, " ")
-        .toUpperCase() === "ASN L03P TIME",
-  );
+  const matches = projects.filter((p) => p.projectId === projectId);
   if (matches.length !== 1)
-    throw Error(
-      "Perlu tepat satu proyek Firebase bernama ASN L03P TIME. Ditemukan " +
-        matches.length +
-        ".",
-    );
-  const { projectId: id, resources, state } = matches[0];
+    throw Error("Akun ini belum memiliki akses unik ke asn-l03p-time.");
+  const { resources, state } = matches[0];
   if (
-    typeof id !== "string" ||
-    !/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(id) ||
-    /go-?japan/.test(id) ||
-    (resources?.hostingSite && resources.hostingSite !== id) ||
+    (resources?.hostingSite && resources.hostingSite !== projectId) ||
     (state && state !== "ACTIVE")
   )
-    throw Error("Proyek atau situs default tidak sesuai untuk ASN.");
-  return id;
+    throw Error("Periksa status proyek dan situs default ASN.");
+  return projectId;
 }
 
 // Stage only the named public files in a fresh directory, without functions or rules.
@@ -64,24 +58,11 @@ export function stage() {
 
 function cli(cwd, ...args) {
   const opts = { cwd, encoding: "utf8" };
-  let out = spawnSync(
-    "firebase",
-    [...args, "--non-interactive", "--json"],
+  const out = spawnSync(
+    "npx",
+    ["-y", "firebase-tools@latest", ...args, "--non-interactive", "--json"],
     opts,
   );
-  if (out.error?.code === "ENOENT") {
-    out = spawnSync(
-      "npx",
-      [
-        "--yes",
-        "firebase-tools@16.0.1",
-        ...args,
-        "--non-interactive",
-        "--json",
-      ],
-      opts,
-    );
-  }
   if (out.error) throw out.error;
   let reply;
   try {
@@ -96,6 +77,14 @@ function cli(cwd, ...args) {
   if (out.status !== 0 || reply.status !== "success")
     throw Error(reply.error || "Firebase gagal menjalankan " + args[0]);
   return reply.result;
+}
+
+export function setupWeb(run = cli) {
+  const firebase = (...args) => run(root, ...args, "--project", projectId);
+  const apps = firebase("apps:list", "WEB");
+  if (!apps.length) firebase("apps:create", "WEB", "ASN L03P TIME");
+  firebase("deploy", "--only", "auth");
+  console.log("Aplikasi web dan provider email/sandi siap.");
 }
 
 export async function publish(folder, run = cli, get = fetch) {
@@ -152,9 +141,10 @@ if (
   try {
     const folder = stage();
     if (process.argv[2] === "--build") console.log(folder);
-    else if (!process.argv[2])
+    else if (!process.argv[2] || process.argv[2] === "--setup") {
       console.log("Situs terverifikasi:", await publish(folder));
-    else throw Error("Opsi tidak dikenal.");
+      if (process.argv[2] === "--setup") setupWeb();
+    } else throw Error("Opsi tidak dikenal.");
   } catch (e) {
     console.error(e.message);
     process.exitCode = 1;
