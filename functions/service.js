@@ -139,7 +139,13 @@ async function run(req) {
       until,
       premium,
       orders: await list(orders.where("uid", "==", uid)),
-      packs: premium ? await list(packs.select("title")) : [],
+      // Titles of locked packs are shown. Their questions stay on the server.
+      packs: (await list(packs.select("title", "free"))).map((x) => ({
+        id: x.id,
+        title: x.title,
+        free: x.free === true,
+        open: premium || x.free === true,
+      })),
       history: await list(
         tests.where("uid", "==", uid).select("title", "time", "result"),
       ),
@@ -203,8 +209,13 @@ async function run(req) {
     return (await list(posts.orderBy("time", "desc").limit(60))).reverse();
   }
   if (a === "start") {
-    check(premium && valid(id));
-    const { title, items } = await read(packs.doc(id)),
+    check(valid(id));
+    const pack = await read(packs.doc(id));
+    check(
+      pack && (premium || pack.free === true),
+      "Paket ini khusus pelanggan aktif.",
+    );
+    const { title, items } = pack,
       ref = tests.doc(),
       end = Date.now() + (items.length === 110 ? 100 : items.length) * 60000;
     await ref.set({ uid, title, end, items });
@@ -306,6 +317,7 @@ async function run(req) {
     }
     await packs.add({
       title: data.title.trim().slice(0, 150),
+      free: data.free === true,
       items: data.items.map(({ type, q, options, points, why }) => ({
         type,
         q,

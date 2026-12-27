@@ -27,16 +27,14 @@ test(
     const member = (...args) => call("student", ...args),
       admin = (...args) => call("boss", ...args);
     for (const uid of ["student", "boss", "other"])
-      await db
-        .doc("sessions/" + uid)
-        .set({
-          tokenHash: require("node:crypto")
-            .createHash("sha256")
-            .update(uid)
-            .digest("hex"),
-          user: uid,
-          expires: Date.now() + 60000,
-        });
+      await db.doc("sessions/" + uid).set({
+        tokenHash: require("node:crypto")
+          .createHash("sha256")
+          .update(uid)
+          .digest("hex"),
+        user: uid,
+        expires: Date.now() + 60000,
+      });
     await assert.rejects(member("report"));
     await assert.rejects(member("me", { token: "old" }));
     await assert.rejects(member("chat", { room: "group" }));
@@ -125,6 +123,34 @@ test(
       },
     });
     const pack = (await member("me")).packs[0];
+    const locked = (await call("other", "me")).packs;
+    assert.deepEqual(locked, [
+      { id: pack.id, title: "Demo", free: false, open: false },
+    ]);
+    await assert.rejects(call("other", "start", { id: pack.id }), /pelanggan/);
+    await admin("publish", {
+      data: {
+        free: true,
+        title: "Gratis",
+        items: [
+          {
+            q: "2+2?",
+            options: ["1", "2", "3", "4", "5"],
+            points: [0, 0, 0, 5, 0],
+            type: "TIU",
+            why: "4",
+          },
+        ],
+      },
+    });
+    const gift = (await call("other", "me")).packs.find((x) => x.free);
+    assert.equal(gift.open, true);
+    const trial = await call("other", "start", { id: gift.id });
+    assert.equal(trial.items[0].points, undefined);
+    assert.equal(
+      (await call("other", "finish", { id: trial.id, answers: [3] }))[0].value,
+      5,
+    );
     const exam = await member("start", { id: pack.id });
     assert.equal(exam.items[0].points, undefined);
     assert.equal((await member("me")).history[0].items, undefined);

@@ -344,6 +344,10 @@ button:disabled {
   opacity: 0.75;
   transform: none;
 }
+input[type="checkbox"] {
+  width: auto;
+  margin: 0 6px 0 0;
+}
 .error {
   color: #a3192b;
   margin: 8px 0;

@@ -505,21 +505,40 @@ async function show(p, current) {
     return;
   }
   if (p === "Paket saya") {
+    const rows = [...me.packs].sort((a, b) =>
+      a.title.localeCompare(b.title, "id", { numeric: true }),
+    );
+    const folder = (name, free) => {
+      const packs = rows.filter((x) => x.free === free);
+      return (
+        `<h2>${name} · ${packs.length} paket</h2>` +
+        (packs
+          .map((x) =>
+            card(
+              `<div class="row"><b>${esc(x.title)}</b>${
+                x.open
+                  ? taskBtn(
+                      "Mulai ujian",
+                      `const x=await api('start',{id:'${x.id}'});if(!exam)begin(x)`,
+                      "primary",
+                    )
+                  : btn("Terkunci · Berlangganan", "go('Transaksi')")
+              }</div>`,
+            ),
+          )
+          .join("") || card("Belum ada paket terbit."))
+      );
+    };
     main.innerHTML =
-      "<h2>Folder paket SKD</h2>" +
-      (me.premium
-        ? card(me.admin ? "Administrator" : "Aktif hingga " + date(me.until)) +
-          (me.packs
-            .map((x) =>
-              card(
-                `<div class="row"><b>${esc(x.title)}</b>${taskBtn("Mulai ujian", `const x=await api('start',{id:'${x.id}'});if(!exam)begin(x)`, "primary")}</div>`,
-              ),
-            )
-            .join("") || card("Belum ada paket terbit."))
-        : card(
-            "Akses khusus pelanggan. " +
-              btn("Lihat transaksi", "go('Transaksi')"),
-          ));
+      card(
+        me.admin
+          ? "Administrator"
+          : me.premium
+            ? "Langganan aktif hingga " + date(me.until)
+            : "Paket gratis bisa langsung dikerjakan. Paket berbayar terbuka setelah berlangganan.",
+      ) +
+      folder("Paket gratis", true) +
+      folder("Paket berbayar", false);
   }
   if (p === "Komunitas")
     return me.premium
@@ -558,7 +577,7 @@ async function show(p, current) {
             .join(" "),
       ) +
       card(
-        `<h3>Generator soal</h3><p>Gunakan materi yang boleh dikirim ke Gemini. Periksa kunci dan pembahasan sebelum terbit.</p><select id="kind"><option value="pdf">PDF</option><option value="docx">Word DOCX</option><option value="form">Google Form</option><option value="drive">Google Drive</option><option value="sheet">Google Sheets</option></select><input id="file" type="file" accept=".pdf,.docx"><input id="source" placeholder="ID file Google">${taskBtn("Buat draf", "await generate()")} ${btn("Contoh format", "$('draft').value=JSON.stringify({title:'Latihan',items:bank},null,2)")}<textarea id="draft" placeholder="Tinjau JSON soal"></textarea>${taskBtn("Terbitkan paket", "await publish()", "primary")}`,
+        `<h3>Generator soal</h3><p>Gunakan materi yang boleh dikirim ke Gemini. Periksa kunci dan pembahasan sebelum terbit.</p><select id="kind"><option value="pdf">PDF</option><option value="docx">Word DOCX</option><option value="form">Google Form</option><option value="drive">Google Drive</option><option value="sheet">Google Sheets</option></select><input id="file" type="file" accept=".pdf,.docx"><input id="source" placeholder="ID file Google">${taskBtn("Buat draf", "await generate()")} ${btn("Contoh format", "$('draft').value=JSON.stringify({title:'Latihan',items:bank},null,2)")}<textarea id="draft" placeholder="Tinjau JSON soal"></textarea><label><input id="free" type="checkbox"> Paket gratis untuk semua peserta terdaftar</label>${taskBtn("Terbitkan paket", "await publish()", "primary")}`,
       ) +
       orders(r.orders, true);
   }
@@ -708,7 +727,13 @@ async function generate() {
   );
 }
 async function publish() {
-  await api("publish", { data: JSON.parse($("draft").value) });
+  let data;
+  try {
+    data = JSON.parse($("draft").value);
+  } catch {
+    throw Error("Format JSON soal tidak terbaca. Periksa kembali drafnya.");
+  }
+  await api("publish", { data: { ...data, free: $("free").checked } });
   go("Paket saya");
 }
 function chat(id) {
