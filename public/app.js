@@ -21,9 +21,35 @@ const card = (s) => "<article>" + s + "</article>",
     "Tes Intelegensia Umum",
     "Tes Karakteristik Pribadi",
   ];
+const readList = (name) => {
+  try {
+    const rows = JSON.parse(localStorage[name] || "[]");
+    return Array.isArray(rows) ? rows : [];
+  } catch {
+    return [];
+  }
+};
+// A damaged save must not stop the whole site from opening.
+function restoreExam() {
+  try {
+    const x = JSON.parse(localStorage.exam || "null");
+    if (
+      x &&
+      Array.isArray(x.items) &&
+      x.items.length &&
+      Array.isArray(x.answers) &&
+      Array.isArray(x.flags) &&
+      Number.isFinite(x.end) &&
+      x.items[x.i]
+    )
+      return x;
+    delete localStorage.exam;
+  } catch {}
+  return null;
+}
 let me = {},
   historyList = [],
-  exam = JSON.parse(localStorage.exam || "null"),
+  exam = restoreExam(),
   timer,
   page,
   notice,
@@ -33,23 +59,100 @@ function say(s) {
   clearTimeout(notice);
   notice = setTimeout(() => ($("toast").textContent = ""), 4500);
 }
-window.onunhandledrejection = (e) => say(e.reason.message);
+window.onunhandledrejection = (e) =>
+  say(e.reason?.message || "Terjadi kesalahan. Coba lagi.");
+const offline = (message) => Object.assign(Error(message), { retry: true });
+const slowActions = ["pay", "generate", "publish"];
+// Every request ends: slow or missing servers become a message the user can retry.
+async function request(action, body) {
+  const limit = new AbortController(),
+    stop = setTimeout(
+      () => limit.abort(),
+      slowActions.includes(action) ? 75000 : 20000,
+    );
+  try {
+    const r = await fetch("/api", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: limit.signal,
+    });
+    if (!r.headers.get("content-type")?.includes("application/json"))
+      throw offline("Server belum terhubung. Latihan gratis tetap tersedia.");
+    return await r.json();
+  } catch (e) {
+    if (e.retry) throw e;
+    throw offline(
+      limit.signal.aborted
+        ? "Server terlalu lama merespons. Periksa koneksi, lalu coba lagi."
+        : "Tidak dapat terhubung ke server. Periksa koneksi, lalu coba lagi.",
+    );
+  } finally {
+    clearTimeout(stop);
+  }
+}
+// Shows progress on the pressed button and keeps a retry next to it.
+async function task(el, work) {
+  if (el.disabled) return;
+  const label = (el.dataset.label ||= el.textContent);
+  el.nextElementSibling?.matches(".error") && el.nextElementSibling.remove();
+  el.disabled = true;
+  el.textContent = "Memproses…";
+  const slow = setTimeout(
+    () => (el.textContent = "Koneksi lambat, mohon tunggu…"),
+    5000,
+  );
+  try {
+    await work();
+    el.textContent = label;
+  } catch (e) {
+    el.textContent = e.retry ? "Coba lagi" : label;
+    const text = e.message || "Terjadi kesalahan. Coba lagi.";
+    if (el.isConnected)
+      el.insertAdjacentHTML(
+        "afterend",
+        `<p class="error" role="alert">${esc(text)}</p>`,
+      );
+    else say(text);
+  } finally {
+    clearTimeout(slow);
+    el.disabled = false;
+  }
+}
+const taskBtn = (name, call, c = "") =>
+  btn(name, `task(this,async()=>{${call}})`, c);
+// In-page confirmation. Some in-app browsers suppress window.confirm.
+function ask(text, yes) {
+  return new Promise((resolve) => {
+    const box = document.createElement("div");
+    box.className = "ask";
+    box.innerHTML = `<article role="alertdialog" aria-modal="true" aria-label="Konfirmasi"><p>${esc(text)}</p><div class="row"><button>Batal</button><button class="primary">${esc(yes)}</button></div></article>`;
+    const back = document.activeElement,
+      buttons = box.querySelectorAll("button");
+    const close = (answer) => {
+      box.remove();
+      back?.isConnected && back.focus();
+      resolve(answer);
+    };
+    buttons.forEach((b, i) => (b.onclick = () => close(!!i)));
+    box.onkeydown = (e) => {
+      if (e.key === "Escape") close(false);
+      if (e.key === "Tab") {
+        e.preventDefault();
+        buttons[document.activeElement === buttons[0] ? 1 : 0].focus();
+      }
+    };
+    document.body.append(box);
+    buttons[1].focus();
+  });
+}
 async function api(action, p = {}) {
   if (practiceOnly) throw Error("Fitur ini memerlukan server akun.");
-  const r = await fetch("/api", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      ...JSON.parse(localStorage.session || "{}"),
-      action,
-      ...p,
-    }),
+  const x = await request(action, {
+    ...JSON.parse(localStorage.session || "{}"),
+    action,
+    ...p,
   });
-  if (!r.headers.get("content-type")?.includes("application/json"))
-    throw Error(
-      "Server Firebase belum terhubung. Latihan gratis tetap tersedia.",
-    );
-  const x = await r.json();
   if (x.error) {
     if (x.error.startsWith("Sesi")) {
       delete localStorage.session;
@@ -61,7 +164,8 @@ async function api(action, p = {}) {
 }
 function nav() {
   $("account").hidden = practiceOnly;
-  $("account").textContent = me.user || "Masuk";
+  $("account").textContent =
+    me.user || (!practiceOnly && localStorage.session ? "Akun" : "Masuk");
   $("menu").innerHTML = [
     "Beranda",
     ...(practiceOnly ? [] : ["Paket saya"]),
@@ -126,17 +230,23 @@ function tick() {
 function chooseAnswer(j) {
   if (Date.now() >= exam.end) return tick();
   exam.answers[exam.i] = j;
-  const { id, answers } = exam;
-  const revision = ++exam.revision;
+  exam.revision++;
   draw();
-  if (id)
-    api("save", { id, answers, revision }).catch(() => {
-      if (exam?.id === id)
-        say(
-          "Jawaban ada di perangkat ini. Sinkronisasi gagal, periksa koneksi.",
-        );
-    });
+  sync();
 }
+function sync() {
+  if (!exam?.id || submitting) return;
+  const { id, answers, revision } = exam;
+  api("save", { id, answers, revision }).catch((e) => {
+    if (exam?.id === id && !submitting)
+      say(
+        e.retry
+          ? "Jawaban ada di perangkat ini. Sinkronisasi gagal, periksa koneksi."
+          : e.message,
+      );
+  });
+}
+addEventListener("online", sync);
 function flag() {
   exam.flags[exam.i] = !exam.flags[exam.i];
   draw();
@@ -144,7 +254,11 @@ function flag() {
 function draw(i = exam.i) {
   const moved = exam.i !== i;
   exam.i = i;
-  localStorage.exam = JSON.stringify(exam);
+  try {
+    localStorage.exam = JSON.stringify(exam);
+  } catch {
+    say("Penyimpanan browser penuh. Jangan tutup halaman ini.");
+  }
   $("account").hidden = practiceOnly;
   $("menu").innerHTML = "";
   $("account").disabled = true;
@@ -177,22 +291,27 @@ async function finish(auto) {
   const left = exam.items.length - exam.answers.filter(Number.isInteger).length;
   if (
     !auto &&
-    !confirm(
+    !(await ask(
       `Kumpulkan sekarang? ${left} soal kosong dan ${exam.flags.filter(Boolean).length} ditandai.`,
-    )
+      "Kumpulkan",
+    ))
   )
     return;
+  // Time can run out while the question is open.
+  if (!exam || submitting) return;
   submitting = true;
+  document.querySelector(".ask")?.remove();
   clearInterval(timer);
   const { title, items, id, answers } = exam;
   let result;
   try {
-    result = id ? await api("finish", { id, answers }) : score(items, answers);
+    if (id) main.innerHTML = card("Mengirim jawaban…");
+    result = id ? await submit(id, answers) : score(items, answers);
   } catch (e) {
     submitting = false;
     say(e.message);
     main.innerHTML = card(
-      "Jawaban belum terkirim. " +
+      `<p class="error" role="alert">Jawaban belum terkirim. ${esc(e.message)}</p>` +
         btn("Coba lagi", "finish(true)") +
         btn("Tutup ujian", "closeTest()"),
     );
@@ -203,7 +322,7 @@ async function finish(auto) {
     try {
       const entries = [
         { title, result, time: Date.now() },
-        ...JSON.parse(localStorage[exam.storageKey] || "[]"),
+        ...readList(exam.storageKey),
       ].slice(0, 30);
       localStorage[exam.storageKey] = JSON.stringify(entries);
     } catch {
@@ -212,6 +331,18 @@ async function finish(auto) {
   }
   closeTest();
   review({ title, result });
+}
+// The server may have scored the exam even if its reply was lost.
+async function submit(id, answers) {
+  const stored = async () =>
+    (await api("me")).history.find((x) => x.id === id)?.result;
+  if (exam.sent) {
+    const result = await stored();
+    if (result) return result;
+  }
+  exam.sent = true;
+  localStorage.exam = JSON.stringify(exam);
+  return api("finish", { id, answers });
 }
 function closeTest() {
   exam = null;
@@ -248,7 +379,7 @@ async function login(action) {
       password: $("pass").value,
     }),
   );
-  await go("Paket saya");
+  go("Paket saya");
 }
 async function logout() {
   try {
@@ -261,26 +392,65 @@ async function logout() {
     go("Beranda");
   }
 }
+function failed(p, e) {
+  main.innerHTML = card(
+    `<h2>Halaman belum dapat dimuat</h2><p class="error" role="alert">${esc(e.message)}</p>` +
+      btn("Coba lagi", `go('${p}')`, "primary") +
+      " " +
+      btn("Latihan gratis", "go('Beranda')"),
+  );
+}
 async function go(p) {
   if (exam) return;
   scrollTo(0, 0);
   page = p;
   clearInterval(timer);
   nav();
-  main.innerHTML = "<p>Memuat…</p>";
+  // Free practice never waits for the account server.
+  if (p === "Beranda") {
+    home();
+    if (!practiceOnly && localStorage.session)
+      api("me")
+        .then((x) => {
+          me = x;
+        })
+        .catch((e) => {
+          if (!e.retry) say(e.message);
+        })
+        .finally(() => page === p && !exam && nav());
+    return;
+  }
+  main.innerHTML = '<p id="loading" role="status">Memuat…</p>';
+  const visit = ++visits,
+    slow = setTimeout(() => {
+      if (visit === visits && $("loading"))
+        $("loading").textContent = "Koneksi lambat, masih mencoba…";
+    }, 5000);
+  try {
+    await show(p, () => visit === visits && page === p && !exam);
+  } catch (e) {
+    if (visit === visits && page === p && !exam) failed(p, e);
+  } finally {
+    clearTimeout(slow);
+  }
+}
+let visits = 0;
+async function show(p, current) {
   if (!practiceOnly && localStorage.session)
     try {
-      me = await api("me");
+      const x = await api("me");
+      if (!localStorage.session) return;
+      me = x;
     } catch (e) {
-      say(e.message);
-      me = {};
+      // An expired session leads to the login form. A lost connection can be retried.
+      if (e.retry && !["Riwayat", "Bantuan"].includes(p)) throw e;
+      if (current()) say(e.message);
     }
-  if (page !== p) return;
+  if (!current()) return;
   nav();
-  if (p === "Beranda") return home();
   if (p === "Riwayat") {
     historyList = [
-      ...JSON.parse(localStorage[key()] || "[]"),
+      ...readList(key()),
       ...(me.history || []).filter((x) => x.result),
     ].sort((a, b) => b.time - a.time);
     main.innerHTML =
@@ -323,9 +493,14 @@ async function go(p) {
   }
   if (!me.user || p === "Akun") {
     main.innerHTML = me.user
-      ? card("Masuk sebagai " + esc(me.user) + " " + btn("Keluar", "logout()"))
+      ? card(
+          "Masuk sebagai " +
+            esc(me.user) +
+            " " +
+            taskBtn("Keluar", "await logout()"),
+        )
       : card(
-          `<h2>Masuk atau daftar</h2><p>Gunakan 4–24 huruf kecil, angka atau garis bawah. Sandi minimal 8 karakter.</p><label>Username<input id="user" autocomplete="username"></label><label>Kata sandi<input id="pass" type="password" autocomplete="current-password"></label><br><br>${btn("Masuk", "login('login')", "primary")} ${btn("Daftar", "login('register')")} ${btn("Pemulihan admin", "api('recover').then(say)")}`,
+          `<h2>Masuk atau daftar</h2><p>Gunakan 4–24 huruf kecil, angka atau garis bawah. Sandi minimal 8 karakter.</p><label>Username<input id="user" autocomplete="username"></label><label>Kata sandi<input id="pass" type="password" autocomplete="current-password"></label><br><br>${taskBtn("Masuk", "await login('login')", "primary")} ${taskBtn("Daftar", "await login('register')")} ${taskBtn("Pemulihan admin", "say(await api('recover'))")}`,
         );
     return;
   }
@@ -337,7 +512,7 @@ async function go(p) {
           (me.packs
             .map((x) =>
               card(
-                `<div class="row"><b>${esc(x.title)}</b>${btn("Mulai ujian", `api('start',{id:'${x.id}'}).then(begin)`, "primary")}</div>`,
+                `<div class="row"><b>${esc(x.title)}</b>${taskBtn("Mulai ujian", `const x=await api('start',{id:'${x.id}'});if(!exam)begin(x)`, "primary")}</div>`,
               ),
             )
             .join("") || card("Belum ada paket terbit."))
@@ -355,18 +530,18 @@ async function go(p) {
         ));
   if (p === "Transaksi") {
     const o = await api("offer");
-    if (page !== p) return;
+    if (!current()) return;
     main.innerHTML =
       card(
         "<h2>Langganan SKD</h2>" +
           (o
-            ? `<p>${money(o.price)} · ${o.days} hari. Pindai QRIS kemudian unggah bukti transfer.</p><img alt="QRIS merchant" src="${esc(o.url)}"><input type="file" id="file" accept="image/png,image/jpeg">${btn("Kirim bukti", `pay(${o.price},${o.days})`, "primary")}`
+            ? `<p>${money(o.price)} · ${o.days} hari. Pindai QRIS kemudian unggah bukti transfer.</p><img alt="QRIS merchant" src="${esc(o.url)}"><input type="file" id="file" accept="image/png,image/jpeg">${taskBtn("Kirim bukti", `await pay(${o.price},${o.days})`, "primary")}`
             : "Pembayaran belum dibuka."),
       ) + orders(me.orders, false);
   }
   if (p === "Admin" && me.admin) {
     const r = await api("report");
-    if (page !== p) return;
+    if (!current()) return;
     reportOrders = r.orders;
     const paid = r.orders.filter((x) =>
       ["Aktif", "Disetujui"].includes(x.status),
@@ -383,7 +558,7 @@ async function go(p) {
             .join(" "),
       ) +
       card(
-        `<h3>Generator soal</h3><p>Gunakan materi yang boleh dikirim ke Gemini. Periksa kunci dan pembahasan sebelum terbit.</p><select id="kind"><option value="pdf">PDF</option><option value="docx">Word DOCX</option><option value="form">Google Form</option><option value="drive">Google Drive</option><option value="sheet">Google Sheets</option></select><input id="file" type="file" accept=".pdf,.docx"><input id="source" placeholder="ID file Google">${btn("Buat draf", "generate()")} ${btn("Contoh format", "$('draft').value=JSON.stringify({title:'Latihan',items:bank},null,2)")}<textarea id="draft" placeholder="Tinjau JSON soal"></textarea>${btn("Terbitkan paket", "publish()", "primary")}`,
+        `<h3>Generator soal</h3><p>Gunakan materi yang boleh dikirim ke Gemini. Periksa kunci dan pembahasan sebelum terbit.</p><select id="kind"><option value="pdf">PDF</option><option value="docx">Word DOCX</option><option value="form">Google Form</option><option value="drive">Google Drive</option><option value="sheet">Google Sheets</option></select><input id="file" type="file" accept=".pdf,.docx"><input id="source" placeholder="ID file Google">${taskBtn("Buat draf", "await generate()")} ${btn("Contoh format", "$('draft').value=JSON.stringify({title:'Latihan',items:bank},null,2)")}<textarea id="draft" placeholder="Tinjau JSON soal"></textarea>${taskBtn("Terbitkan paket", "await publish()", "primary")}`,
       ) +
       orders(r.orders, true);
   }
@@ -435,7 +610,7 @@ function quick() {
   $("reply").textContent = /kode|akses|aktiv/.test(q)
     ? "Setelah disetujui, salin kode dan aktifkan di Transaksi. Kode berlaku sekali."
     : /bayar|qris|bukti/.test(q)
-      ? "Pindai QRIS di Transaksi dan unggah JPG atau PNG maksimal 600 KB."
+      ? "Pindai QRIS di Transaksi dan unggah bukti JPG atau PNG."
       : /ujian|skor|waktu/.test(q)
         ? "Waktu berjalan sejak ujian dimulai. Buka Riwayat untuk melihat pembahasan."
         : /akun|masuk|sandi/.test(q)
@@ -449,10 +624,10 @@ function orders(rows, admin) {
       card(
         `<b>${esc(x.user)} · ${money(x.price)} · ${x.status}</b><p>${date(x.time)} · ${x.id}</p>` +
           (admin && x.status === "Menunggu"
-            ? btn("Lihat bukti", `proof('${x.id}')`) +
+            ? taskBtn("Lihat bukti", `await proof('${x.id}')`) +
               `<div id="p${x.id}"></div>`
             : !admin && x.status === "Disetujui"
-              ? `Kode <b>${x.code}</b><input id="c${x.id}" placeholder="Tempel kode">${btn("Aktifkan", `api('activate',{id:'${x.id}',data:$('c${x.id}').value.trim()}).then(()=>go('Paket saya'))`)}`
+              ? `Kode <b>${x.code}</b><input id="c${x.id}" placeholder="Tempel kode">${taskBtn("Aktifkan", `await api('activate',{id:'${x.id}',data:$('c${x.id}').value.trim()});go('Paket saya')`)}`
               : " "),
       ),
     )
@@ -464,9 +639,9 @@ async function proof(id) {
     `<img alt="Bukti pembayaran" src="${esc(data)}">` +
     ["approve", "reject"]
       .map((a) =>
-        btn(
+        taskBtn(
           a === "approve" ? "Setujui" : "Tolak",
-          `if(confirm('Konfirmasi keputusan setelah memeriksa mutasi?'))api('${a}',{id:'${id}'}).then(()=>go('Admin'))`,
+          `if(await ask('Sudah memeriksa mutasi merchant untuk transaksi ini?','${a === "approve" ? "Setujui" : "Tolak"}')){await api('${a}',{id:'${id}'});go('Admin')}`,
         ),
       )
       .join("");
@@ -482,8 +657,42 @@ function file(limit) {
     r.readAsDataURL(f);
   });
 }
+// Phone photos are often larger than the server accepts, so shrink them first.
+async function receipt() {
+  const f = $("file").files[0];
+  if (!f || f.size <= 600000) return file(600000);
+  const url = URL.createObjectURL(f),
+    image = new Image();
+  try {
+    image.src = url;
+    await image.decode().catch(() => {
+      throw Error("Berkas tidak dapat dibaca. Pilih gambar JPG atau PNG.");
+    });
+    const canvas = document.createElement("canvas");
+    for (const [side, quality] of [
+      [2000, 0.85],
+      [1600, 0.75],
+      [1200, 0.7],
+    ]) {
+      const scale = Math.min(1, side / Math.max(image.width, image.height));
+      canvas.width = Math.round(image.width * scale);
+      canvas.height = Math.round(image.height * scale);
+      const context = canvas.getContext("2d");
+      context.fillStyle = "#fff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const data = canvas.toDataURL("image/jpeg", quality);
+      if (data.length < 780000) return data;
+    }
+    throw Error(
+      "Gambar terlalu besar. Pilih tangkapan layar yang lebih kecil.",
+    );
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
 async function pay(price, days) {
-  await api("pay", { price, days, data: await file(600000) });
+  await api("pay", { price, days, data: await receipt() });
   go("Transaksi");
 }
 async function generate() {
@@ -506,10 +715,17 @@ function chat(id) {
   clearInterval(timer);
   room = id;
   main.innerHTML = card(
-    `<h2>${id === "group" ? "Grup pelanggan" : "Bantuan admin"}</h2><div id="posts"></div><form onsubmit="event.preventDefault();refresh($('message').value)"><input id="message" required maxlength="500" placeholder="Tulis pesan"><button class="primary">Kirim</button></form>`,
+    `<h2>${id === "group" ? "Grup pelanggan" : "Bantuan admin"}</h2><div id="posts">Memuat…</div><form onsubmit="event.preventDefault();task(this.lastElementChild,()=>refresh($('message').value))"><input id="message" required maxlength="500" placeholder="Tulis pesan"><button class="primary">Kirim</button></form>`,
   );
-  refresh();
-  timer = setInterval(() => refresh(), 6000);
+  const load = () =>
+    refresh().catch((e) => {
+      const target = $("posts");
+      if (!e.retry) return say(e.message);
+      if (target && room === id && !target.querySelector("b"))
+        target.innerHTML = `<p class="error" role="alert">${esc(e.message)}</p>${btn("Coba lagi", `chat('${id}')`)}`;
+    });
+  load();
+  timer = setInterval(load, 6000);
 }
 async function refresh(message) {
   const target = $("posts"),
@@ -541,14 +757,18 @@ if (
   history.replaceState(null, "", "/");
   main.innerHTML = card(
     '<h2>Pemulihan admin</h2><label>Sandi baru (minimal 8 karakter)<input type="password" autocomplete="new-password" id="newpass"></label>' +
-      btn("Simpan sandi", "resetAdmin()", "primary"),
+      taskBtn("Simpan sandi", "await resetAdmin()", "primary"),
   );
 } else if (exam && (!practiceOnly || !exam.id)) {
   begin(exam);
   if (!practiceOnly && localStorage.session)
-    api("me").then((x) => {
-      me = x;
-    });
+    api("me").then(
+      (x) => {
+        me = x;
+      },
+      () => {},
+    );
+  sync();
 } else {
   exam = null;
   go("Beranda");

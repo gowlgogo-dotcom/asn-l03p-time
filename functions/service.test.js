@@ -57,7 +57,34 @@ test(
       price: 10000,
       days: 30,
     });
-    const { id } = (await admin("report")).orders[0];
+    const receipt = async (background) =>
+      "data:image/png;base64," +
+      (
+        await require("sharp")({
+          create: { width: 12, height: 12, channels: 3, background },
+        })
+          .png()
+          .toBuffer()
+      ).toString("base64");
+    const pay = async (uid, color) =>
+      call(uid, "pay", { data: await receipt(color), price: 10000, days: 30 });
+    await assert.rejects(pay("student", "red"), /menunggu/);
+    await assert.rejects(pay("other", "white"), /pernah digunakan/);
+    // Repeated taps on a slow phone create one order only.
+    const taps = await Promise.allSettled(
+      ["red", "green", "blue"].map((color) => pay("other", color)),
+    );
+    assert.equal(taps.filter((x) => x.status === "fulfilled").length, 1);
+    const [files] = await require("firebase-admin/storage")
+      .getStorage()
+      .bucket("demo-asn.firebasestorage.app")
+      .getFiles();
+    assert.equal(files.length, 2);
+    const extra = (await call("other", "me")).orders;
+    assert.equal(extra.length, 1);
+    await admin("reject", { id: extra[0].id });
+    await pay("other", "yellow");
+    const { id } = (await member("me")).orders[0];
     await assert.rejects(member("proof", { id }));
     assert.match(await admin("proof", { id }), /^data:image\/jpeg;base64,/);
     assert.equal((await db.doc("proofs/" + id).get()).exists, false);

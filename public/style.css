@@ -339,3 +339,25 @@ progress {
     gap: 4px;
   }
 }
+button:disabled {
+  cursor: progress;
+  opacity: 0.75;
+  transform: none;
+}
+.error {
+  color: #a3192b;
+  margin: 8px 0;
+}
+.ask {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: #0c2445b3;
+}
+.ask article {
+  width: min(420px, 100%);
+  margin: 0;
+}

@@ -1,5 +1,6 @@
 const { getStorage } = require("firebase-admin/storage");
 const { getApp } = require("firebase-admin/app");
+const { createHash } = require("node:crypto");
 const sharp = require("sharp");
 
 const bucket = () => {
@@ -58,7 +59,21 @@ async function storeProof(ref, order, data) {
     metadata: { contentType: "image/jpeg", cacheControl: "private,no-store" },
   });
   try {
-    await ref.create({ ...order, proofStorage: true });
+    const orders = ref.parent,
+      proofHash = createHash("sha256").update(image).digest("hex");
+    // One open order per member, and one order per transfer receipt.
+    await ref.firestore.runTransaction(async (t) => {
+      const mine = await t.get(orders.where("uid", "==", order.uid)),
+        same = await t.get(orders.where("proofHash", "==", proofHash));
+      const reject = (message) => {
+        throw Object.assign(Error(message), { public: true });
+      };
+      if (mine.docs.some((d) => d.data().status === "Menunggu"))
+        reject("Transaksi sebelumnya masih menunggu pemeriksaan admin.");
+      if (same.docs.some((d) => d.data().status !== "Ditolak"))
+        reject("Bukti transfer ini sudah pernah digunakan.");
+      t.create(ref, { ...order, proofHash, proofStorage: true });
+    });
   } catch (err) {
     // A network failure can happen after the write committed.
     const current = await ref.get();
