@@ -1,12 +1,10 @@
 const { initializeApp } = require("firebase-admin/app");
-const { getAuth } = require("firebase-admin/auth");
 const { getFirestore } = require("firebase-admin/firestore");
 const { randomUUID, createHash } = require("node:crypto");
 const { storeProof, readProof } = require("./proofs");
 const digest = (value) => createHash("sha256").update(value).digest("hex");
 initializeApp();
 const db = getFirestore(),
-  auth = getAuth(),
   env = process.env;
 const check = (ok, msg = "Akses ditolak") => {
   if (!ok) throw Object.assign(new Error(msg), { public: true });
@@ -31,20 +29,11 @@ async function identity(method, data) {
       body: JSON.stringify(data),
     },
   );
-  check(r.ok, "Periksa akun dan sandi atau coba lagi nanti");
+  check(r.ok, "Login Google gagal. Coba lagi.");
   return r.json();
 }
 async function run(req) {
-  const {
-    action: a,
-    user,
-    password,
-    id,
-    data,
-    message,
-    room,
-    answers,
-  } = req.body;
+  const { action: a, id, data, message, room, answers } = req.body;
   const price = Number(env.PRICE),
     days = Number(env.DAYS);
   const offer =
@@ -57,56 +46,38 @@ async function run(req) {
       ? { price, days, url: env.QRIS_URL }
       : null;
   if (a === "offer") return offer;
-  if (a === "recover") {
-    check(env.RECOVERY_EMAIL && env.RECOVERY_URL && env.ADMIN_UID);
-    await identity("sendOobCode", {
-      requestType: "EMAIL_SIGNIN",
-      email: env.RECOVERY_EMAIL,
-      continueUrl: env.RECOVERY_URL,
-      canHandleCodeInApp: true,
-    });
-    return "Periksa kotak masuk pemulihan admin.";
-  }
-  if (a === "resetAdmin") {
+  if (a === "config") return { clientId: env.GOOGLE_CLIENT_ID || null };
+  if (a === "google") {
     check(
-      env.RECOVERY_EMAIL &&
-        env.ADMIN_UID &&
-        typeof data === "string" &&
-        typeof password === "string" &&
-        password.length >= 8,
+      typeof data === "string" && data.length < 5000,
+      "Login Google gagal. Coba lagi.",
     );
-    const verified = await identity("signInWithEmailLink", {
-      email: env.RECOVERY_EMAIL,
-      oobCode: data,
+    // Firebase checks the Google signature, audience and expiry.
+    const account = await identity("signInWithIdp", {
+      postBody: new URLSearchParams({
+        id_token: data,
+        providerId: "google.com",
+      }).toString(),
+      requestUri: "http://localhost",
+      returnSecureToken: true,
     });
-    check(verified.email?.toLowerCase() === env.RECOVERY_EMAIL.toLowerCase());
-    await auth.updateUser(env.ADMIN_UID, { password });
-    await db.doc("sessions/" + env.ADMIN_UID).delete();
-    return "Sandi diperbarui. Masuk dengan username admin.";
-  }
-  if (["login", "register"].includes(a)) {
+    const email = String(account.email || "").toLowerCase();
     check(
-      typeof user === "string" &&
-        /^[a-z0-9_]{4,24}$/.test(user) &&
-        typeof password === "string" &&
-        password.length >= 8,
-      "Gunakan 4–24 huruf kecil, angka atau garis bawah dan minimal 8 karakter sandi",
+      valid(account.localId) && email && account.emailVerified === true,
+      "Alamat Google belum terverifikasi.",
     );
-    const email = user + "@participants.invalid";
-    if (user === "admin") {
-      check(a === "login");
-      check((await auth.getUser(env.ADMIN_UID)).email === email);
-    }
-    const { localId: uid } = await identity(
-      a === "login" ? "signInWithPassword" : "signUp",
-      { email, password, returnSecureToken: true },
-    );
-    check(valid(uid) && (user === "admin") === (uid === env.ADMIN_UID));
+    const name = String(account.displayName || "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 40);
     const token = randomUUID();
-    await db
-      .doc("sessions/" + uid)
-      .set({ tokenHash: digest(token), user, expires: Date.now() + 86400000 });
-    return { uid, token };
+    await db.doc("sessions/" + account.localId).set({
+      tokenHash: digest(token),
+      user: name || "Peserta",
+      email,
+      expires: Date.now() + 86400000,
+    });
+    return { uid: account.localId, token };
   }
   const { uid, token } = req.body;
   check(valid(uid));
@@ -119,7 +90,8 @@ async function run(req) {
       s.expires > Date.now(),
     "Sesi berakhir. Masuk kembali.",
   );
-  const admin = uid === env.ADMIN_UID,
+  const admin =
+      !!env.ADMIN_EMAIL && s.email === env.ADMIN_EMAIL.trim().toLowerCase(),
     account = db.doc("members/" + uid),
     until = (await read(account))?.until || 0;
   const premium = admin || until > Date.now();
@@ -135,6 +107,7 @@ async function run(req) {
   if (a === "me")
     return {
       user: s.user,
+      email: s.email,
       admin,
       until,
       premium,
@@ -166,6 +139,7 @@ async function run(req) {
       {
         uid,
         user: s.user,
+        email: s.email,
         price,
         days,
         time: Date.now(),

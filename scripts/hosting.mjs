@@ -83,8 +83,9 @@ export function setupWeb(run = cli) {
   const firebase = (...args) => run(root, ...args, "--project", projectId);
   const apps = firebase("apps:list", "WEB");
   if (!apps.length) firebase("apps:create", "WEB", "ASN L03P TIME");
-  firebase("deploy", "--only", "auth");
-  console.log("Aplikasi web dan provider email/sandi siap.");
+  console.log(
+    "Aplikasi web siap. Aktifkan provider Google di Firebase Console.",
+  );
 }
 
 export async function publish(folder, run = cli, get = fetch) {

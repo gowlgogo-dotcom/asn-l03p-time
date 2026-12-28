@@ -15,7 +15,7 @@ test(
     );
     Object.assign(process.env, {
       GCLOUD_PROJECT: "demo-asn",
-      ADMIN_UID: "boss",
+      ADMIN_EMAIL: "Boss@example.com",
       QRIS_URL: "https://example.invalid",
       PRICE: "10000",
       DAYS: "30",
@@ -33,6 +33,7 @@ test(
           .update(uid)
           .digest("hex"),
         user: uid,
+        email: uid + "@example.com",
         expires: Date.now() + 60000,
       });
     await assert.rejects(member("report"));
@@ -175,7 +176,7 @@ test(
   },
 );
 test(
-  "login replaces the previous device session",
+  "Google login keeps one device and one administrator",
   {
     skip:
       !process.env.FIREBASE_AUTH_EMULATOR_HOST ||
@@ -186,46 +187,48 @@ test(
     Object.assign(process.env, {
       FUNCTIONS_EMULATOR: "true",
       WEB_KEY: "demo-asn",
+      ADMIN_EMAIL: "owner@example.com",
     });
     const run = require("./service");
-    const user = "tester" + Date.now(),
-      password = require("node:crypto").randomUUID();
-    const first = await run({ body: { action: "register", user, password } });
-    const second = await run({ body: { action: "login", user, password } });
-    await assert.rejects(run({ body: { action: "me", ...first } }));
-    assert.equal((await run({ body: { action: "me", ...second } })).user, user);
-  },
-);
-test(
-  "admin recovery link is single-use",
-  {
-    skip:
-      !process.env.FIREBASE_AUTH_EMULATOR_HOST ||
-      !process.env.FIRESTORE_EMULATOR_HOST,
-  },
-  async () => {
-    const host = process.env.FIREBASE_AUTH_EMULATOR_HOST;
-    assert.match(host, /^127\.0\.0\.1:\d+$/);
-    const run = require("./service"),
-      auth = require("firebase-admin/auth").getAuth();
-    Object.assign(process.env, {
-      RECOVERY_EMAIL: "help@example.invalid",
-      RECOVERY_URL: "http://localhost:5000/",
-      ADMIN_UID: "boss",
-    });
-    const password = require("node:crypto").randomUUID();
-    await auth.createUser({ uid: "boss", email: "admin@participants.invalid" });
-    await run({ body: { action: "recover" } });
-    const resp = await fetch(
-      "http://" + host + "/emulator/v1/projects/demo-asn/oobCodes",
+    const google = (sub, email, extra) =>
+      run({
+        body: {
+          action: "google",
+          data: JSON.stringify({
+            sub,
+            email,
+            email_verified: true,
+            name: "  Budi   Uji ",
+            ...extra,
+          }),
+        },
+      });
+    const me = (session) => run({ body: { action: "me", ...session } });
+    const first = await google("g1", "budi@example.com");
+    const second = await google("g1", "budi@example.com");
+    assert.equal(first.uid, second.uid);
+    await assert.rejects(me(first), /Sesi/);
+    const member = await me(second);
+    assert.equal(member.user, "Budi Uji");
+    assert.equal(member.email, "budi@example.com");
+    assert.equal(member.admin, false);
+    await assert.rejects(
+      google("g2", "owner@example.com", { email_verified: false }),
+      /terverifikasi/,
     );
-    const data = (await resp.json()).oobCodes.at(-1).oobCode;
-    const reset = () => run({ body: { action: "resetAdmin", data, password } });
-    await reset();
-    await assert.rejects(reset());
-    assert.equal(
-      (await run({ body: { action: "login", user: "admin", password } })).uid,
-      "boss",
-    );
+    const owner = await google("g3", "owner@example.com");
+    assert.equal((await me(owner)).admin, true);
+    await run({ body: { action: "report", ...owner } });
+    await assert.rejects(run({ body: { action: "report", ...second } }));
+    // Removing the address removes the access at once.
+    process.env.ADMIN_EMAIL = "";
+    assert.equal((await me(owner)).admin, false);
+    await assert.rejects(run({ body: { action: "report", ...owner } }));
+    for (const data of ["bukan-token", "", null, 5])
+      await assert.rejects(run({ body: { action: "google", data } }));
+    for (const action of ["login", "register", "recover", "resetAdmin"])
+      await assert.rejects(
+        run({ body: { action, user: "budi_uji", password: "sandi-uji" } }),
+      );
   },
 );

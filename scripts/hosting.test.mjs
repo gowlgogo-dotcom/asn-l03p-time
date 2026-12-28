@@ -88,7 +88,7 @@ test("Simulasi rilis hanya Hosting dan pemeriksaan isi situs", async () => {
   assert.equal(result, url);
   assert.deepEqual(files.sort(), readdirSync(join(folder, "public")).sort());
 });
-test("Pendaftaran web tidak menggandakan aplikasi dan hanya menyetel Authentication ASN", () => {
+test("Pendaftaran web tidak menggandakan aplikasi dan tidak mengubah layanan lain", () => {
   for (const existing of [true, false]) {
     const calls = [];
     setupWeb((dir, cmd, ...args) => {
@@ -99,7 +99,6 @@ test("Pendaftaran web tidak menggandakan aplikasi dan hanya menyetel Authenticat
     assert.deepEqual(calls, [
       ["apps:list", "WEB"],
       ...(existing ? [] : [["apps:create", "WEB", "ASN L03P TIME"]]),
-      ["deploy", "--only", "auth"],
     ]);
   }
 });

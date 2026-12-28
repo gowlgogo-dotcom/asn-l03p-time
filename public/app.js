@@ -285,7 +285,8 @@ function draw(i = exam.i) {
   if (exam.end > Date.now()) tick();
 }
 let submitting = false;
-const key = () => "history-" + (me.user || "guest");
+const session = () => JSON.parse(localStorage.session || "{}");
+const key = () => "history-" + ((me.user && session().uid) || "guest");
 async function finish(auto) {
   if (!exam || submitting) return;
   const left = exam.items.length - exam.answers.filter(Number.isInteger).length;
@@ -372,19 +373,73 @@ function review({ title, result }) {
     btn("Kembali ke beranda", "go('Beranda')");
   scrollTo(0, 0);
 }
-async function login(action) {
-  localStorage.session = JSON.stringify(
-    await api(action, {
-      user: $("user").value.trim().toLowerCase(),
-      password: $("pass").value,
-    }),
+// Google Identity Services shows the accounts already signed in on this phone.
+let googleScript;
+function loadGoogle() {
+  if (window.google?.accounts?.id) return Promise.resolve();
+  return (googleScript ||= new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    const stop = setTimeout(() => script.onerror(), 20000);
+    script.src = "https://accounts.google.com/gsi/client";
+    script.onload = () => {
+      clearTimeout(stop);
+      resolve();
+    };
+    script.onerror = () => {
+      clearTimeout(stop);
+      script.remove();
+      googleScript = null;
+      reject(
+        offline(
+          "Tombol Google tidak dapat dimuat. Periksa koneksi, lalu coba lagi.",
+        ),
+      );
+    };
+    document.head.append(script);
+  }));
+}
+async function enter(credential) {
+  const box = $("google");
+  if (box) box.innerHTML = '<p role="status">Memproses akun Google…</p>';
+  try {
+    localStorage.session = JSON.stringify(
+      await api("google", { data: credential }),
+    );
+    window.google?.accounts?.id?.cancel();
+    go("Paket saya");
+  } catch (e) {
+    if (page === "Akun" || $("google")) failed("Akun", e);
+    else say(e.message);
+  }
+}
+async function signIn(current) {
+  const [{ clientId }] = await Promise.all([api("config"), loadGoogle()]);
+  if (!current()) return;
+  if (!clientId) throw Error("Login Google belum dikonfigurasi di server.");
+  main.innerHTML = card(
+    '<h2>Masuk dengan Google</h2><p>Pilih akun Google yang ada di HP ini. Tidak perlu username atau kata sandi.</p><div id="google"></div><p><small>Nama Anda tampil di grup pelanggan. Alamat email hanya terlihat oleh admin. Jika tombol tidak muncul, buka situs ini di Chrome.</small></p>',
   );
-  go("Paket saya");
+  const id = google.accounts.id;
+  id.initialize({
+    client_id: clientId,
+    callback: (x) => enter(x.credential),
+    auto_select: true,
+    use_fedcm_for_prompt: true,
+  });
+  id.renderButton($("google"), {
+    theme: "filled_blue",
+    size: "large",
+    text: "continue_with",
+    locale: "id",
+    width: Math.min(320, $("google").clientWidth),
+  });
+  id.prompt();
 }
 async function logout() {
   try {
     await api("logout");
   } finally {
+    window.google?.accounts?.id?.disableAutoSelect();
     delete localStorage.session;
     me = {};
     reportOrders = [];
@@ -483,25 +538,18 @@ async function show(p, current) {
       card(
         btn(
           "Hubungi admin",
-          me.user
-            ? "chat('" + JSON.parse(localStorage.session).uid + "')"
-            : "go('Akun')",
+          me.user ? "chat('" + session().uid + "')" : "go('Akun')",
           "primary",
-        ) + (me.user ? "" : " Masuk untuk mengirim pesan."),
+        ) + (me.user ? "" : " Masuk dengan Google untuk mengirim pesan."),
       );
     return;
   }
-  if (!me.user || p === "Akun") {
-    main.innerHTML = me.user
-      ? card(
-          "Masuk sebagai " +
-            esc(me.user) +
-            " " +
-            taskBtn("Keluar", "await logout()"),
-        )
-      : card(
-          `<h2>Masuk atau daftar</h2><p>Gunakan 4–24 huruf kecil, angka atau garis bawah. Sandi minimal 8 karakter.</p><label>Username<input id="user" autocomplete="username"></label><label>Kata sandi<input id="pass" type="password" autocomplete="current-password"></label><br><br>${taskBtn("Masuk", "await login('login')", "primary")} ${taskBtn("Daftar", "await login('register')")} ${taskBtn("Pemulihan admin", "say(await api('recover'))")}`,
-        );
+  if (!me.user) return signIn(current);
+  if (p === "Akun") {
+    main.innerHTML = card(
+      `<h2>${esc(me.user)}</h2><p>${esc(me.email)}</p>` +
+        taskBtn("Keluar", "await logout()"),
+    );
     return;
   }
   if (p === "Paket saya") {
@@ -588,6 +636,7 @@ function downloadReport() {
     [
       "Transaksi",
       "Peserta",
+      "Email",
       "Dibuat (UTC)",
       "Status",
       "Diverifikasi (UTC)",
@@ -596,6 +645,7 @@ function downloadReport() {
     ...reportOrders.map((row) => [
       row.id,
       row.user,
+      row.email || "",
       new Date(row.time).toISOString(),
       row.status,
       row.verified ? new Date(row.verified).toISOString() : "",
@@ -632,8 +682,8 @@ function quick() {
       ? "Pindai QRIS di Transaksi dan unggah bukti JPG atau PNG."
       : /ujian|skor|waktu/.test(q)
         ? "Waktu berjalan sejak ujian dimulai. Buka Riwayat untuk melihat pembahasan."
-        : /akun|masuk|sandi/.test(q)
-          ? "Login baru mengakhiri sesi sebelumnya. Jangan bagikan sandi."
+        : /akun|masuk|sandi|google|gmail/.test(q)
+          ? "Masuk cukup dengan akun Google di HP. Login baru mengakhiri sesi di perangkat sebelumnya."
           : "Pilih topik atau hubungi admin.";
 }
 function orders(rows, admin) {
@@ -641,7 +691,7 @@ function orders(rows, admin) {
     .sort((a, b) => b.time - a.time)
     .map((x) =>
       card(
-        `<b>${esc(x.user)} · ${money(x.price)} · ${x.status}</b><p>${date(x.time)} · ${x.id}</p>` +
+        `<b>${esc(x.user)} · ${money(x.price)} · ${x.status}</b><p>${admin && x.email ? esc(x.email) + " · " : ""}${date(x.time)} · ${x.id}</p>` +
           (admin && x.status === "Menunggu"
             ? taskBtn("Lihat bukti", `await proof('${x.id}')`) +
               `<div id="p${x.id}"></div>`
@@ -764,27 +814,7 @@ async function refresh(message) {
     .join("");
   if (message) $("message").value = "";
 }
-const recovery = new URLSearchParams(location.search);
-async function resetAdmin() {
-  const message = await api("resetAdmin", {
-    data: recovery.get("oobCode"),
-    password: $("newpass").value,
-  });
-  delete localStorage.session;
-  say(message);
-  go("Akun");
-}
-if (
-  !practiceOnly &&
-  recovery.get("mode") === "signIn" &&
-  recovery.has("oobCode")
-) {
-  history.replaceState(null, "", "/");
-  main.innerHTML = card(
-    '<h2>Pemulihan admin</h2><label>Sandi baru (minimal 8 karakter)<input type="password" autocomplete="new-password" id="newpass"></label>' +
-      taskBtn("Simpan sandi", "await resetAdmin()", "primary"),
-  );
-} else if (exam && (!practiceOnly || !exam.id)) {
+if (exam && (!practiceOnly || !exam.id)) {
   begin(exam);
   if (!practiceOnly && localStorage.session)
     api("me").then(

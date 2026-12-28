@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
 
 // Only run against the Hosting emulator in the disposable demo project.
 assert.match(
@@ -19,10 +18,17 @@ async function request(action, fields = {}) {
   if (!r.ok) throw Error(response.error);
   return response.result;
 }
-const credentials = { user: "test" + Date.now(), password: randomUUID() };
-const first = await request("register", credentials);
+const credentials = {
+  data: JSON.stringify({
+    sub: "test" + Date.now(),
+    email: "test" + Date.now() + "@example.com",
+    email_verified: true,
+    name: "Peserta Uji",
+  }),
+};
+const first = await request("google", credentials);
 assert.equal((await request("me", first)).admin, false);
-const next = await request("login", credentials);
+const next = await request("google", credentials);
 await assert.rejects(request("me", first), /Sesi/);
 await assert.rejects(request("report", next), /Akses/);
 const messages = await request("chat", {
