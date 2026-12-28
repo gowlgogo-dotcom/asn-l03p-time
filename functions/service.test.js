@@ -104,10 +104,14 @@ test(
     await assert.rejects(member("approve", { id }));
     await admin("approve", { id });
     await assert.rejects(admin("approve", { id }));
-    const data = (await member("me")).orders[0].code;
-    await assert.rejects(call("other", "activate", { id, data }));
-    await member("activate", { id, data });
-    await assert.rejects(member("activate", { id, data }));
+    // Approval opens access for the paying account only, once per order.
+    const buyer = await member("me");
+    assert.equal(buyer.premium, true);
+    assert.equal(buyer.orders[0].status, "Aktif");
+    assert.equal(buyer.orders[0].code, undefined);
+    assert(Math.abs(buyer.until - Date.now() - 30 * 86400000) < 60000);
+    assert.equal((await call("other", "me")).premium, false);
+    await assert.rejects(member("activate", { id, data: "kode" }));
     await member("chat", { room: "group", message: "Halo" });
     await admin("publish", {
       data: {
@@ -171,6 +175,17 @@ test(
       (await member("finish", { id: another.id, answers: [0] }))[0].value,
       5,
     );
+    // A renewal adds to the remaining days.
+    await pay("student", "purple");
+    const renewal = (await member("me")).orders.find(
+      (x) => x.status === "Menunggu",
+    );
+    await admin("approve", { id: renewal.id });
+    assert.equal((await member("me")).until, buyer.until + 30 * 86400000);
+    // An expired account keeps the free packs and loses the paid ones.
+    await db.doc("members/student").set({ until: Date.now() - 1 });
+    await assert.rejects(member("start", { id: pack.id }), /pelanggan/);
+    await member("start", { id: gift.id });
     await member("logout");
     await assert.rejects(member("me"));
   },

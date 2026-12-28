@@ -149,23 +149,6 @@ async function run(req) {
     );
     return true;
   }
-  if (a === "activate") {
-    check(valid(id));
-    return db.runTransaction(async (t) => {
-      const ref = orders.doc(id),
-        o = (await t.get(ref)).data(),
-        m = (await t.get(account)).data();
-      check(
-        o?.uid === uid && o.status === "Disetujui" && o.code === data,
-        "Kode tidak sesuai",
-      );
-      t.set(account, {
-        until: Math.max(Date.now(), m?.until || 0) + o.days * 86400000,
-      });
-      t.update(ref, { status: "Aktif", used: Date.now() });
-      return true;
-    });
-  }
   if (a === "chat") {
     check(valid(room) && (room === "group" ? premium : admin || room === uid));
     const thread = db.collection("rooms").doc(room),
@@ -256,10 +239,17 @@ async function run(req) {
     return db.runTransaction(async (t) => {
       const ref = orders.doc(id),
         o = (await t.get(ref)).data();
-      check(o.status === "Menunggu");
+      check(o?.status === "Menunggu", "Transaksi ini sudah diproses.");
+      if (a === "approve") {
+        // Access belongs to the Google account that sent the payment.
+        const buyer = db.doc("members/" + o.uid),
+          m = (await t.get(buyer)).data();
+        t.set(buyer, {
+          until: Math.max(Date.now(), m?.until || 0) + o.days * 86400000,
+        });
+      }
       t.update(ref, {
-        status: a === "approve" ? "Disetujui" : "Ditolak",
-        code: a === "approve" ? randomUUID() : null,
+        status: a === "approve" ? "Aktif" : "Ditolak",
         verified: Date.now(),
       });
       return true;

@@ -572,8 +572,8 @@ async function show(p, current) {
   if (p === "Bantuan") {
     main.innerHTML =
       card(
-        '<h2>Smart Quick Chat</h2><input id="ask" placeholder="Tanyakan tentang ujian, kode, pembayaran, akun…" oninput="quick()"><p id="reply"></p>' +
-          ["Kode akses", "Pembayaran", "Ujian", "Akun"]
+        '<h2>Smart Quick Chat</h2><input id="ask" placeholder="Tanyakan tentang ujian, akses, pembayaran, akun…" oninput="quick()"><p id="reply"></p>' +
+          ["Akses paket", "Pembayaran", "Ujian", "Akun"]
             .map((t) => btn(t, `$('ask').value='${t}';quick()`))
             .join(" "),
       ) +
@@ -644,16 +644,17 @@ async function show(p, current) {
       card(
         "<h2>Langganan SKD</h2>" +
           (o
-            ? `<p>${money(o.price)} · ${o.days} hari. Pindai QRIS kemudian unggah bukti transfer.</p><img alt="QRIS merchant" src="${esc(o.url)}"><input type="file" id="file" accept="image/png,image/jpeg">${taskBtn("Kirim bukti", `await pay(${o.price},${o.days})`, "primary")}`
+            ? `<p>${money(o.price)} · ${o.days} hari. Pindai QRIS kemudian unggah bukti transfer.</p><p>Paket akan terbuka untuk akun <b>${esc(me.email)}</b>.</p><img alt="QRIS merchant" src="${esc(o.url)}"><input type="file" id="file" accept="image/png,image/jpeg">${taskBtn("Kirim bukti", `await pay(${o.price},${o.days})`, "primary")}`
             : "Pembayaran belum dibuka."),
       ) + orders(me.orders, false);
+    if (me.orders.some((x) => x.status === "Menunggu")) waitApproval();
   }
   if (p === "Admin" && me.admin) {
     const r = await api("report");
     if (!current()) return;
     reportOrders = r.orders;
     const paid = r.orders.filter((x) =>
-      ["Aktif", "Disetujui"].includes(x.status),
+      x.status === "Aktif",
     );
     main.innerHTML =
       card(
@@ -691,7 +692,7 @@ function downloadReport() {
       new Date(row.time).toISOString(),
       row.status,
       row.verified ? new Date(row.verified).toISOString() : "",
-      ["Aktif", "Disetujui"].includes(row.status) ? row.price : 0,
+      row.status === "Aktif" ? row.price : 0,
     ]),
   ];
   const csv = rows
@@ -718,8 +719,8 @@ function downloadReport() {
 }
 function quick() {
   const q = $("ask").value.toLowerCase();
-  $("reply").textContent = /kode|akses|aktiv/.test(q)
-    ? "Setelah disetujui, salin kode dan aktifkan di Transaksi. Kode berlaku sekali."
+  $("reply").textContent = /kode|akses|aktiv|paket/.test(q)
+    ? "Paket berlangganan terbuka otomatis di akun Google yang membeli setelah admin memeriksa pembayaran. Tidak ada kode. Akun yang belum membeli bisa memakai paket gratis."
     : /bayar|qris|bukti/.test(q)
       ? "Pindai QRIS di Transaksi dan unggah bukti JPG atau PNG."
       : /ujian|skor|waktu/.test(q)
@@ -737,12 +738,32 @@ function orders(rows, admin) {
           (admin && x.status === "Menunggu"
             ? taskBtn("Lihat bukti", `await proof('${x.id}')`) +
               `<div id="p${x.id}"></div>`
-            : !admin && x.status === "Disetujui"
-              ? `Kode <b>${x.code}</b><input id="c${x.id}" placeholder="Tempel kode">${taskBtn("Aktifkan", `await api('activate',{id:'${x.id}',data:$('c${x.id}').value.trim()});go('Paket saya')`)}`
+            : !admin && x.status === "Menunggu"
+              ? `<p>Paket berlangganan terbuka otomatis di akun ini setelah admin memeriksa pembayaran.</p>`
               : " "),
       ),
     )
     .join("");
+}
+// While a payment is pending, the buyer's page opens the packs by itself.
+function waitApproval() {
+  const pending = me.orders.find((x) => x.status === "Menunggu").id;
+  clearInterval(timer);
+  timer = setInterval(async () => {
+    if (document.hidden || page !== "Transaksi" || exam) return;
+    const x = await api("me").catch(() => null);
+    const status = x?.orders.find((o) => o.id === pending)?.status;
+    if (!status || status === "Menunggu" || page !== "Transaksi" || exam)
+      return;
+    me = x;
+    if (status === "Aktif") {
+      go("Paket saya");
+      say("Pembayaran disetujui. Semua paket sudah terbuka.");
+    } else {
+      go("Transaksi");
+      say("Pembayaran ditolak. Periksa bukti lalu kirim lagi.");
+    }
+  }, 15000);
 }
 async function proof(id) {
   const data = await api("proof", { id });
@@ -752,7 +773,7 @@ async function proof(id) {
       .map((a) =>
         taskBtn(
           a === "approve" ? "Setujui" : "Tolak",
-          `if(await ask('Sudah memeriksa mutasi merchant untuk transaksi ini?','${a === "approve" ? "Setujui" : "Tolak"}')){await api('${a}',{id:'${id}'});go('Admin')}`,
+          `if(await ask('Sudah memeriksa mutasi merchant? ${a === "approve" ? "Paket langsung terbuka untuk akun pembeli." : "Pembeli dapat mengirim bukti lagi."}','${a === "approve" ? "Setujui" : "Tolak"}')){await api('${a}',{id:'${id}'});go('Admin')}`,
         ),
       )
       .join("");
