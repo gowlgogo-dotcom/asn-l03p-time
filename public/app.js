@@ -292,8 +292,8 @@ function draw(i = exam.i) {
     <article class="question">
     <div class="row"><span class="chip">${x.type} · Soal ${i + 1} dari ${items.length}</span><span id="clock"></span></div>
     <progress max="${items.length}" value="${done}" aria-label="Soal terjawab"></progress>
-    <h2>${esc(x.q)}</h2>
-    ${x.options.map((o, j) => `<button class="choice ${answers[i] === j ? "picked" : ""}" aria-pressed="${answers[i] === j}" onclick="chooseAnswer(${j})"><b>${"ABCDE"[j]}</b>${esc(o)}</button>`).join("")}
+    <h2>${rich(x.q)}</h2>
+    ${x.options.map((o, j) => `<button class="choice ${answers[i] === j ? "picked" : ""}" aria-pressed="${answers[i] === j}" onclick="chooseAnswer(${j})"><b>${"ABCDE"[j]}</b>${rich(o)}</button>`).join("")}
     <div class="row exam-actions">
     ${i ? btn("← Kembali", "draw(" + (i - 1) + ")") : ""}
     ${btn(flags[i] ? "★ Ditandai" : "☆ Tandai", "flag()", flags[i] ? "flagged" : "")}
@@ -377,19 +377,38 @@ function closeTest() {
   home();
 }
 const total = (r) => r.reduce((n, x) => n + x.value, 0);
+// Nilai ambang batas kebutuhan umum menurut KepmenPANRB Nomor 674 Tahun 2026.
+const thresholds = { TWK: 65, TIU: 80, TKP: 166 };
+function scoreSummary(result) {
+  const scores = types.map((t) => [
+    t,
+    total(result.filter((x) => x.type === t)),
+  ]);
+  if (result.length !== 110)
+    return scores.map(([t, n]) => t + " " + n).join("　");
+  const passed = scores.every(([t, n]) => n >= thresholds[t]);
+  return (
+    `<p><b>${passed ? "Memenuhi nilai ambang batas" : "Belum memenuhi nilai ambang batas"}</b></p>` +
+    scores
+      .map(
+        ([t, n]) =>
+          `<div class="row"><span>${t} · ${n}</span><small>${n >= thresholds[t] ? "✓ memenuhi" : "✗ kurang " + (thresholds[t] - n)} · ambang ${thresholds[t]}</small></div>`,
+      )
+      .join("") +
+    "<small>Ambang batas kebutuhan umum menurut KepmenPANRB 674/2026. Ketiganya harus terpenuhi.</small>"
+  );
+}
 function review({ title, result }) {
   main.innerHTML =
     card(
       `<small>HASIL LATIHAN · ${esc(title)}</small><h1>${total(result)} / ${result.length * 5}</h1>` +
-        types
-          .map((t) => t + " " + total(result.filter((x) => x.type === t)))
-          .join("　"),
+        scoreSummary(result),
     ) +
     "<h2>Pembahasan</h2>" +
     result
       .map((x, i) =>
         card(
-          `<small>${esc(x.type)}</small><br><b>${i + 1}. ${esc(x.q)}</b><p>Jawabanmu · ${esc(x.options[x.answer] || "Kosong")} (+${x.value})</p><b>Jawaban terbaik · ${esc(x.options[x.points.indexOf(5)])}</b><p>${esc(x.why)}</p>`,
+          `<small>${esc(x.type)}</small><br><b>${i + 1}. ${rich(x.q)}</b><p>Jawabanmu · ${rich(x.options[x.answer] || "Kosong")} (+${x.value})</p><b>Jawaban terbaik · ${rich(x.options[x.points.indexOf(5)])}</b><p>${esc(x.why)}</p>`,
         ),
       )
       .join("") +

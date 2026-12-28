@@ -13,6 +13,7 @@ const assets = [
   "style.css",
   "bank.js",
   "simulation.js",
+  "figur.js",
   "paket-2.json",
   "paket-3.json",
 ];

@@ -365,3 +365,17 @@ input[type="checkbox"] {
   width: min(420px, 100%);
   margin: 0;
 }
+
+.figure {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 12px 0 0;
+}
+.choice .figure,
+p .figure,
+p + b > .figure {
+  display: inline-block;
+  margin: 0;
+  vertical-align: middle;
+}
