@@ -106,6 +106,14 @@ Anda menemukan langkah berulang yang membuat layanan lambat.|Ukur waktu, usulkan
 Kinerja unit menurun selama dua bulan berturut-turut.|Analisis data dan akar masalah lalu tetapkan tindakan serta waktu evaluasi|Ajak tim membahas hambatan utama|Tingkatkan frekuensi laporan rutin|Minta semua bekerja lembur tanpa analisis|Ubah target lama agar terlihat tercapai|Perbaikan terukur membutuhkan diagnosis dan evaluasi.
 Setelah pelatihan, Anda diminta membagikan manfaatnya kepada tim.|Adakan praktik dengan contoh tugas nyata, bagikan panduan dan minta umpan balik|Presentasikan materi inti dan sediakan tanya jawab|Kirim salinan materi yang boleh dibagikan|Hanya umumkan bahwa pelatihan selesai|Simpan semua pengetahuan untuk diri sendiri|Alih pengetahuan efektif ketika rekan bisa menerapkannya pada pekerjaan.`
 };
+function shuffled(item){
+ const order=[0,1,2,3,4];
+ for(let i=4;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [order[i],order[j]]=[order[j],order[i]];
+ }
+ return {...item,options:order.map(i=>item.options[i]),points:order.map(i=>item.points[i])};
+}
 function simulation(){
  return Object.entries(practiceSets).flatMap(([type,source])=>[
    ...bank.filter(item=>item.type===type),
@@ -114,12 +122,5 @@ function simulation(){
      const why=choices.pop();
      return {type,q,options:choices,why,points:type==='TKP'?[5,4,3,2,1]:[5,0,0,0,0]};
    })
- ]).map(item=>{
-   const order=[0,1,2,3,4];
-   for(let i=4;i>0;i--){
-     const j=Math.floor(Math.random()*(i+1));
-     [order[i],order[j]]=[order[j],order[i]];
-   }
-   return {...item,options:order.map(i=>item.options[i]),points:order.map(i=>item.points[i])};
- })
+ ]).map(shuffled)
 }

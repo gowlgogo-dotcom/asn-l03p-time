@@ -46,3 +46,24 @@ test("Pengacakan mempertahankan bobot tiap opsi dan rentang skor 0–550", () =>
     );
   }
 });
+
+test("Paket gratis 2 dan 3 berisi 110 soal yang sah dan tidak kembar", () => {
+  const seen = new Set(simulation().map((x) => x.q));
+  for (const n of [2, 3]) {
+    const { items } = JSON.parse(
+      readFileSync(new URL(`../public/paket-${n}.json`, import.meta.url), "utf8"),
+    );
+    assert.equal(items.length, 110);
+    for (const [type, count] of Object.entries({ TWK: 30, TIU: 35, TKP: 45 }))
+      assert.equal(items.filter((x) => x.type === type).length, count);
+    for (const item of items) {
+      assert(!seen.has(item.q));
+      seen.add(item.q);
+      assert.equal(new Set(item.options).size, 5);
+      assert.equal(
+        item.points.slice().sort().join(),
+        item.type === "TKP" ? "1,2,3,4,5" : "0,0,0,0,5",
+      );
+    }
+  }
+});

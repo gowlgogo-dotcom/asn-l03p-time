@@ -185,6 +185,7 @@ function home() {
     <p>Kerjakan 30 soal TWK, 35 TIU, dan 45 TKP dalam 100 menit. Lihat nilai dan pembahasan setelah selesai.</p>
     <div class="actions">${btn("Mulai simulasi  →", "fullExam()")}${btn("Latihan cepat · 9 menit", "start()", "secondary")}</div>
     </section>
+    ${practiceOnly ? `<h2>Paket gratis</h2><div class="grid">${[1, 2, 3].map((n) => card(`<div class="row"><span class="chip">Paket ${n}</span><small>110 soal · 100 menit</small></div><h3>Simulasi SKD ${n}</h3>${taskBtn("Mulai paket " + n, `await freePack(${n})`)}`)).join("")}</div>` : ""}
     <div class="row"><h2>Latihan per materi</h2>${btn("Lihat riwayat", "go('Riwayat')")}</div>
     <div class="grid">${types.map((t, i) => card(`<div class="row"><span class="chip">${t}</span><small>3 soal · 3 menit</small></div><h3>${names[i]}</h3>${btn("Mulai latihan", `start('${t}')`)}`)).join("")}</div>
     <small>Soal latihan mandiri, bukan soal resmi BKN. Hasil latihan gratis tersimpan di browser ini.</small>`;
@@ -193,6 +194,28 @@ function fullExam() {
   begin({
     items: simulation(),
     title: "Simulasi SKD · 110 soal",
+    end: Date.now() + 100 * 60000,
+  });
+}
+// Packs 2 and 3 are only downloaded when a participant opens them.
+async function freePack(n) {
+  let items;
+  if (n === 1) items = simulation();
+  else {
+    try {
+      const r = await fetch(`paket-${n}.json`, {
+        signal: AbortSignal.timeout(20000),
+      });
+      if (!r.ok) throw Error();
+      items = (await r.json()).items.map(shuffled);
+    } catch {
+      throw offline("Paket belum bisa dimuat. Periksa koneksi, lalu coba lagi.");
+    }
+  }
+  if (exam || page !== "Beranda") return;
+  begin({
+    items,
+    title: `Paket gratis ${n} · 110 soal`,
     end: Date.now() + 100 * 60000,
   });
 }

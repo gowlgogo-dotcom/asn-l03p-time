@@ -13,6 +13,8 @@ const assets = [
   "style.css",
   "bank.js",
   "simulation.js",
+  "paket-2.json",
+  "paket-3.json",
 ];
 const projectId = "asn-l03p-time";
 
