@@ -177,19 +177,34 @@ function nav() {
     .map((n) => btn(n, `go('${n}')`, page === n ? "active" : ""))
     .join("");
 }
-const illustration = `<svg viewBox="0 0 440 280" aria-hidden="true"><circle cx="251" cy="172" r="142" fill="#2860ae"/><circle cx="319" cy="87" r="37" fill="#ffd083"/><path fill="#457ac2" d="M0 280Q50 152 135 218T440 134V280"/><path fill="#133b77" d="M0 280Q135 202 235 240T440 191V280"/><path stroke="#e9efff" stroke-width="3" d="M208 100V21"/><path fill="#fa5360" d="M209 22q20 -8 49 2v16h-49"/><path fill="white" d="M209 38q20 -8 49 2v15q-29 -10 -49 -2"/><path fill="#9dbfea" d="M55 264V160H360V264"/><path fill="#193f77" d="M69 177h276v76H69"/><path stroke="#e1ecff" stroke-width="15" d="M81 171v80m36 0v-80m182 0v80m36 0v-80"/><path fill="#103161" d="M119 144H297V260H119"/><path stroke="#f1f6ff" stroke-width="20" d="M139 145v106m46 0V145m46 0v106m46 0V145"/><path fill="#fff" d="M96 152v-14L208 78l112 60v14"/><path fill="#739cda" d="M123 136l85-46 85 46"/><circle fill="#ffd083" cx="208" cy="119" r="10"/><path fill="#c5dbfa" d="M111 250h194v10h16v10h15v10H80v-10h15v-10h16"/></svg>`;
+// One pencil per test section, cropped by the top edge of the hero.
+const pencil = (x, end, [light, mid, dark], ink, label) => `
+  <path fill="${light}" d="M${x} 0h26v${end - 118}h-26z"/><path fill="${mid}" d="M${x + 26} 0h34v${end - 118}h-34z"/><path fill="${dark}" d="M${x + 60} 0h26v${end - 118}h-26z"/>
+  <path fill="#e8f0f6" d="M${x} ${end - 119}h43v119z"/><path fill="#b4c8d8" d="M${x + 43} ${end - 119}h43l-43 119z"/>
+  <path fill="${light}" d="M${x} ${end - 120}h26q-6 24 -13 24t-13 -24z"/><path fill="${mid}" d="M${x + 26} ${end - 120}h34q-8 30 -17 30t-17 -30z"/><path fill="${dark}" d="M${x + 60} ${end - 120}h26q-6 24 -13 24t-13 -24z"/>
+  <path fill="#05080f" d="M${x + 30} ${end - 36}h26l-13 36z"/>
+  <text transform="translate(${x + 34} ${end - 148}) rotate(90)" text-anchor="end" fill="${ink}">${label}</text>`;
+const pencils = `<svg class="pencils" viewBox="0 0 300 1000" aria-hidden="true">
+  ${pencil(0, 700, ["#fff", "#e9f1f7", "#bccddb"], "#0a1e42", "TWK")}
+  ${pencil(107, 840, ["#c9e6f8", "#8fc7ea", "#5a9ccb"], "#0a1e42", "TIU")}
+  ${pencil(214, 980, ["#39424f", "#141a24", "#05080f"], "#fff", "TKP")}</svg>`;
 function home() {
-  main.innerHTML = `<section class="hero">${illustration}
-    <small>SIMULASI GRATIS &nbsp; • &nbsp; SKD CPNS</small>
-    <h1>Latihan SKD terpadu</h1>
-    <p>Kerjakan 30 soal TWK, 35 TIU, dan 45 TKP dalam 100 menit. Lihat nilai dan pembahasan setelah selesai.</p>
-    <div class="actions">${btn("Mulai simulasi  →", "fullExam()")}${btn("Latihan cepat · 9 menit", "start()", "secondary")}</div>
+  main.innerHTML = `<section class="hero">${pencils}
+    <h1>ASN<br>2027</h1>
+    <p class="lead">Latihan SKD terpadu</p>
+    <p>30 soal TWK, 35 TIU, dan 45 TKP dalam 100 menit. Nilai dan pembahasan langsung keluar.</p>
+    <div class="actions">${btn("Mulai simulasi", "fullExam()", "go")}${btn("Latihan cepat 9 menit", "start()", "secondary")}</div>
     </section>
+    ${
+      practiceOnly
+        ? `<section class="band"><h2>Paket gratis</h2>
+    <ol class="rows">${[1, 2, 3, 4, 5].map((n) => `<li><b class="num">${n}</b><div><h3>Simulasi SKD ${n}</h3><small>110 soal, 100 menit</small></div>${taskBtn("Mulai paket " + n, `await freePack(${n})`, "primary")}</li>`).join("")}</ol></section>`
+        : ""
+    }
     ${hotHome()}
-    ${practiceOnly ? `<h2>Paket gratis</h2><div class="grid">${[1, 2, 3, 4, 5].map((n) => card(`<div class="row"><span class="chip">Paket ${n}</span><small>110 soal · 100 menit</small></div><h3>Simulasi SKD ${n}</h3>${taskBtn("Mulai paket " + n, `await freePack(${n})`)}`)).join("")}</div>` : ""}
-    <div class="row"><h2>Latihan per materi</h2>${btn("Lihat riwayat", "go('Riwayat')")}</div>
-    <div class="grid">${types.map((t, i) => card(`<div class="row"><span class="chip">${t}</span><small>3 soal · 3 menit</small></div><h3>${names[i]}</h3>${btn("Mulai latihan", `start('${t}')`)}`)).join("")}</div>
-    <small>Soal latihan mandiri, bukan soal resmi BKN. Hasil latihan gratis tersimpan di browser ini.</small>`;
+    <section class="band sky"><div class="row"><h2>Latihan per materi</h2>${btn("Lihat riwayat", "go('Riwayat')", "plain")}</div>
+    <div class="subjects">${types.map((t, i) => `<div><b class="num">${t}</b><h3>${names[i]}</h3><small>3 soal, 3 menit</small>${btn("Mulai latihan", `start('${t}')`)}</div>`).join("")}</div>
+    <small>Soal latihan mandiri, bukan soal resmi BKN. Hasil latihan gratis tersimpan di browser ini.</small></section>`;
 }
 function fullExam() {
   begin({
@@ -226,9 +241,9 @@ async function freePack(n) {
 const hotCount = 15;
 let hotSets, hot;
 function hotHome() {
-  return `<section class="hot"><h2>🔥 Soal Hot</h2>
-    <p>Berani coba? Ada 5 soal pilihan dari setiap paket berbayar: pola gambar, teka-teki logika, hitungan, dan kasus integritas. Pembahasan langsung muncul.</p>
-    <div class="hot-list">${Array.from({ length: hotCount }, (_, i) => taskBtn(`Paket ${i + 1}`, `await openHot(${i + 1})`)).join("")}</div>
+  return `<section class="band hot"><h2>Soal Hot</h2>
+    <p>Berani coba? Lima soal pilihan dari setiap paket berbayar: pola gambar, teka-teki logika, hitungan, dan kasus integritas. Pembahasan langsung muncul.</p>
+    <div class="hot-list">${Array.from({ length: hotCount }, (_, i) => taskBtn(`Paket ${i + 1}`, `await openHot(${i + 1})`).replace(/(\d+)<\/button>/, "<b>$1</b></button>")).join("")}</div>
     <small>Soal latihan buatan sendiri, bukan bocoran atau soal resmi ujian.</small></section>`;
 }
 async function openHot(n) {
@@ -252,7 +267,7 @@ function drawHot(picked) {
     best = x.points.indexOf(5),
     done = picked !== undefined;
   main.innerHTML = `<article class="question">
-    <div class="row"><span class="chip">🔥 Soal Hot · Paket ${n}</span><small>Soal ${i + 1} dari ${items.length}</small></div>
+    <div class="row"><span class="chip">Soal Hot · Paket ${n}</span><small>Soal ${i + 1} dari ${items.length}</small></div>
     <h2>${rich(x.q)}</h2>
     ${x.options.map((o, j) => `<button class="choice ${done ? (j === best ? "right" : j === picked ? "wrong" : "") : ""}" ${done ? "disabled" : ""} onclick="answerHot(${j})"><b>${"ABCDE"[j]}</b>${rich(o)}</button>`).join("")}
     ${done ? `<div id="hot-answer" role="status"><h3>${picked === best ? "✓ Benar!" : `✗ Belum tepat. Jawabannya ${"ABCDE"[best]}.`}</h3><p>${esc(x.why)}</p></div>` : ""}
@@ -269,7 +284,7 @@ function nextHot() {
   if (++hot.i < hot.items.length) return drawHot();
   const { n, right, items } = hot;
   main.innerHTML = card(
-    `<small>🔥 SOAL HOT · PAKET ${n}</small><h1>${right} dari ${items.length} benar</h1>
+    `<small>SOAL HOT · PAKET ${n}</small><h1>${right} dari ${items.length} benar</h1>
     <p>Ini baru ${items.length} dari 110 soal di Paket SKD ${n}. ${practiceOnly ? "Paket lengkapnya belum dibuka. Sambil menunggu, kerjakan paket gratis." : "Berlangganan untuk membuka semua soal dan pembahasannya."}</p>
     <div class="actions">${n < hotCount ? taskBtn(`Coba Soal Hot Paket ${n + 1}`, `await openHot(${n + 1})`, "primary") : ""}${practiceOnly ? btn("Kerjakan paket gratis", "go('Beranda')") : btn("Lihat paket", "go('Paket saya')")}</div>`,
   );
@@ -525,7 +540,7 @@ async function signIn(current) {
     use_fedcm_for_prompt: true,
   });
   id.renderButton($("google"), {
-    theme: "filled_blue",
+    theme: "filled_black",
     size: "large",
     text: "continue_with",
     locale: "id",

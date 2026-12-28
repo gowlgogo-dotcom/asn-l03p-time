@@ -11,6 +11,7 @@ const assets = [
   "index.html",
   "app.js",
   "style.css",
+  "fonts.css",
   "bank.js",
   "simulation.js",
   "figur.js",

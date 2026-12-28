@@ -6,7 +6,7 @@ Latihan mandiri SKD CPNS dalam bahasa Indonesia. Simulasi berisi 30 TWK, 35 TIU,
 
 Gunakan Google Cloud Shell dengan akun yang berwenang pada proyek `asn-l03p-time` atau komputer dengan Node.js 22 dan sesi Firebase CLI. Bila perlu, masuk dengan `npx -y firebase-tools@latest login`. Pada terminal jarak jauh, gunakan `npx -y firebase-tools@latest login --no-localhost` dan masukkan kode hanya di terminal pribadi yang menjalankan login.
 
-Dari akar repositori, jalankan `node scripts/hosting.mjs --setup`. Skrip memeriksa ID proyek dan rilis lama, menerbitkan sebelas berkas latihan, termasuk lima paket gratis dan `hot.json` (75 soal contoh, lima dari setiap paket berbayar; soal berbayar lain tidak boleh masuk repositori), lalu membandingkan seluruh berkas dari domain Hosting dengan hasil build. Setelah verifikasi, opsi `--setup` mendaftarkan aplikasi web jika belum ada. Untuk menerbitkan latihan saja, jalankan tanpa opsi.
+Dari akar repositori, jalankan `node scripts/hosting.mjs --setup`. Skrip memeriksa ID proyek dan rilis lama, menerbitkan dua belas berkas latihan, termasuk lima paket gratis dan `hot.json` (75 soal contoh, lima dari setiap paket berbayar; soal berbayar lain tidak boleh masuk repositori), lalu membandingkan seluruh berkas dari domain Hosting dengan hasil build. Setelah verifikasi, opsi `--setup` mendaftarkan aplikasi web jika belum ada. Untuk menerbitkan latihan saja, jalankan tanpa opsi.
 
 Rilis ini tidak menautkan tagihan, membuat database, atau menerbitkan Functions dan Storage. Situs latihan tidak meminta data akun, menerima pembayaran, atau memanggil API privat. Bila sudah ada rilis selain latihan ini pada situs, skrip berhenti sebelum menimpanya. Jangan mengarahkan rilis ke proyek GO JAPAN.
 
