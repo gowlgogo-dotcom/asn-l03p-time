@@ -16,6 +16,9 @@ const assets = [
   "figur.js",
   "paket-2.json",
   "paket-3.json",
+  "paket-4.json",
+  "paket-5.json",
+  "hot.json",
 ];
 const projectId = "asn-l03p-time";
 

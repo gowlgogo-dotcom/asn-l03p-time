@@ -185,7 +185,8 @@ function home() {
     <p>Kerjakan 30 soal TWK, 35 TIU, dan 45 TKP dalam 100 menit. Lihat nilai dan pembahasan setelah selesai.</p>
     <div class="actions">${btn("Mulai simulasi  →", "fullExam()")}${btn("Latihan cepat · 9 menit", "start()", "secondary")}</div>
     </section>
-    ${practiceOnly ? `<h2>Paket gratis</h2><div class="grid">${[1, 2, 3].map((n) => card(`<div class="row"><span class="chip">Paket ${n}</span><small>110 soal · 100 menit</small></div><h3>Simulasi SKD ${n}</h3>${taskBtn("Mulai paket " + n, `await freePack(${n})`)}`)).join("")}</div>` : ""}
+    ${hotHome()}
+    ${practiceOnly ? `<h2>Paket gratis</h2><div class="grid">${[1, 2, 3, 4, 5].map((n) => card(`<div class="row"><span class="chip">Paket ${n}</span><small>110 soal · 100 menit</small></div><h3>Simulasi SKD ${n}</h3>${taskBtn("Mulai paket " + n, `await freePack(${n})`)}`)).join("")}</div>` : ""}
     <div class="row"><h2>Latihan per materi</h2>${btn("Lihat riwayat", "go('Riwayat')")}</div>
     <div class="grid">${types.map((t, i) => card(`<div class="row"><span class="chip">${t}</span><small>3 soal · 3 menit</small></div><h3>${names[i]}</h3>${btn("Mulai latihan", `start('${t}')`)}`)).join("")}</div>
     <small>Soal latihan mandiri, bukan soal resmi BKN. Hasil latihan gratis tersimpan di browser ini.</small>`;
@@ -197,7 +198,7 @@ function fullExam() {
     end: Date.now() + 100 * 60000,
   });
 }
-// Packs 2 and 3 are only downloaded when a participant opens them.
+// Packs 2 to 5 are only downloaded when a participant opens them.
 async function freePack(n) {
   let items;
   if (n === 1) items = simulation();
@@ -209,7 +210,9 @@ async function freePack(n) {
       if (!r.ok) throw Error();
       items = (await r.json()).items.map(shuffled);
     } catch {
-      throw offline("Paket belum bisa dimuat. Periksa koneksi, lalu coba lagi.");
+      throw offline(
+        "Paket belum bisa dimuat. Periksa koneksi, lalu coba lagi.",
+      );
     }
   }
   if (exam || page !== "Beranda") return;
@@ -218,6 +221,59 @@ async function freePack(n) {
     title: `Paket gratis ${n} · 110 soal`,
     end: Date.now() + 100 * 60000,
   });
+}
+// Five sample questions from each paid pack, answered one at a time without a timer.
+const hotCount = 15;
+let hotSets, hot;
+function hotHome() {
+  return `<section class="hot"><h2>🔥 Soal Hot</h2>
+    <p>Berani coba? Ada 5 soal pilihan dari setiap paket berbayar: pola gambar, teka-teki logika, hitungan, dan kasus integritas. Pembahasan langsung muncul.</p>
+    <div class="hot-list">${Array.from({ length: hotCount }, (_, i) => taskBtn(`Paket ${i + 1}`, `await openHot(${i + 1})`)).join("")}</div>
+    <small>Soal latihan buatan sendiri, bukan bocoran atau soal resmi ujian.</small></section>`;
+}
+async function openHot(n) {
+  if (!hotSets)
+    try {
+      const r = await fetch("hot.json", { signal: AbortSignal.timeout(20000) });
+      if (!r.ok) throw Error();
+      hotSets = await r.json();
+    } catch {
+      throw offline(
+        "Soal Hot belum bisa dimuat. Periksa koneksi, lalu coba lagi.",
+      );
+    }
+  if (exam || page !== "Beranda") return;
+  hot = { n, i: 0, right: 0, items: hotSets[n - 1].map(shuffled) };
+  drawHot();
+}
+function drawHot(picked) {
+  const { n, i, items } = hot,
+    x = items[i],
+    best = x.points.indexOf(5),
+    done = picked !== undefined;
+  main.innerHTML = `<article class="question">
+    <div class="row"><span class="chip">🔥 Soal Hot · Paket ${n}</span><small>Soal ${i + 1} dari ${items.length}</small></div>
+    <h2>${rich(x.q)}</h2>
+    ${x.options.map((o, j) => `<button class="choice ${done ? (j === best ? "right" : j === picked ? "wrong" : "") : ""}" ${done ? "disabled" : ""} onclick="answerHot(${j})"><b>${"ABCDE"[j]}</b>${rich(o)}</button>`).join("")}
+    ${done ? `<div id="hot-answer" role="status"><h3>${picked === best ? "✓ Benar!" : `✗ Belum tepat. Jawabannya ${"ABCDE"[best]}.`}</h3><p>${esc(x.why)}</p></div>` : ""}
+    <div class="row exam-actions">${btn("Keluar", "go('Beranda')")}${done ? btn(i < items.length - 1 ? "Berikutnya →" : "Lihat hasil", "nextHot()", "primary") : ""}</div>
+    </article>`;
+  if (done) $("hot-answer").scrollIntoView({ block: "nearest" });
+  else scrollTo(0, 0);
+}
+function answerHot(j) {
+  if (hot.items[hot.i].points[j] === 5) hot.right++;
+  drawHot(j);
+}
+function nextHot() {
+  if (++hot.i < hot.items.length) return drawHot();
+  const { n, right, items } = hot;
+  main.innerHTML = card(
+    `<small>🔥 SOAL HOT · PAKET ${n}</small><h1>${right} dari ${items.length} benar</h1>
+    <p>Ini baru ${items.length} dari 110 soal di Paket SKD ${n}. ${practiceOnly ? "Paket lengkapnya belum dibuka. Sambil menunggu, kerjakan paket gratis." : "Berlangganan untuk membuka semua soal dan pembahasannya."}</p>
+    <div class="actions">${n < hotCount ? taskBtn(`Coba Soal Hot Paket ${n + 1}`, `await openHot(${n + 1})`, "primary") : ""}${practiceOnly ? btn("Kerjakan paket gratis", "go('Beranda')") : btn("Lihat paket", "go('Paket saya')")}</div>`,
+  );
+  scrollTo(0, 0);
 }
 function start(type) {
   const items = bank.filter((x) => !type || x.type === type);
@@ -653,9 +709,7 @@ async function show(p, current) {
     const r = await api("report");
     if (!current()) return;
     reportOrders = r.orders;
-    const paid = r.orders.filter((x) =>
-      x.status === "Aktif",
-    );
+    const paid = r.orders.filter((x) => x.status === "Aktif");
     main.innerHTML =
       card(
         `<h2>Penerimaan terverifikasi</h2><h1>${money(paid.reduce((n, x) => n + x.price, 0))}</h1>${paid.length} pembayaran dari ${r.orders.length} transaksi<br>${btn("Unduh laporan CSV", "downloadReport()")}`,

@@ -47,11 +47,14 @@ test("Pengacakan mempertahankan bobot tiap opsi dan rentang skor 0–550", () =>
   }
 });
 
-test("Paket gratis 2 dan 3 berisi 110 soal yang sah dan tidak kembar", () => {
+test("Paket gratis 2 sampai 5 berisi 110 soal yang sah dan tidak kembar", () => {
   const seen = new Set(simulation().map((x) => x.q));
-  for (const n of [2, 3]) {
+  for (const n of [2, 3, 4, 5]) {
     const { items } = JSON.parse(
-      readFileSync(new URL(`../public/paket-${n}.json`, import.meta.url), "utf8"),
+      readFileSync(
+        new URL(`../public/paket-${n}.json`, import.meta.url),
+        "utf8",
+      ),
     );
     assert.equal(items.length, 110);
     for (const [type, count] of Object.entries({ TWK: 30, TIU: 35, TKP: 45 }))
@@ -65,5 +68,20 @@ test("Paket gratis 2 dan 3 berisi 110 soal yang sah dan tidak kembar", () => {
         item.type === "TKP" ? "1,2,3,4,5" : "0,0,0,0,5",
       );
     }
+  }
+});
+test("Soal Hot berisi tepat 5 soal sah dari setiap paket berbayar", () => {
+  const sets = JSON.parse(
+    readFileSync(new URL("../public/hot.json", import.meta.url), "utf8"),
+  );
+  assert.deepEqual(
+    sets.map((x) => x.length),
+    Array(15).fill(5),
+  );
+  assert.equal(new Set(sets.flat().map((x) => x.q)).size, 75);
+  for (const x of sets.flat()) {
+    assert.equal(new Set(x.options).size, 5);
+    assert.deepEqual([...x.points].sort(), [0, 0, 0, 0, 5]);
+    assert.ok(x.q && x.why);
   }
 });

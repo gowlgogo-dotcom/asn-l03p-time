@@ -22,14 +22,17 @@ test("Memilih hanya satu proyek ASN dan menolak target yang meragukan", () => {
     assert.throws(() => chooseProject(list));
   }
 });
-test("Paket Spark berisi delapan aset publik, tanpa konfigurasi server", () => {
+test("Paket Spark berisi sebelas aset publik, tanpa konfigurasi server", () => {
   assert.deepEqual(readdirSync(join(folder, "public")).sort(), [
     "app.js",
     "bank.js",
     "figur.js",
+    "hot.json",
     "index.html",
     "paket-2.json",
     "paket-3.json",
+    "paket-4.json",
+    "paket-5.json",
     "simulation.js",
     "style.css",
   ]);
