@@ -1,6 +1,6 @@
 // Writes public/unduh.html: promo files and captions grouped by social network, for the owner only.
 // Run `node scripts/unduh.mjs` after changing a caption or a file in public/unduh.
-import { statSync, writeFileSync } from "node:fs";
+import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { root } from "./hosting.mjs";
 
@@ -42,6 +42,19 @@ const bio = [
   "Bio profil",
   "Latihan SKD CPNS 2027: kuis harian, soal HOTS, dan 5 paket simulasi gratis. Latihan mandiri, bukan akun resmi BKN atau pemerintah.",
 ];
+
+// Four quiz videos shared by every network, each with its own caption there.
+const clips = JSON.parse(
+  readFileSync(join(root, "scripts/video-kuis.json"), "utf8"),
+);
+const quizzes = (network, label, first, hint = "Satu video per hari.") =>
+  clips.map((x, i) => [
+    `${label} ${first + i}`,
+    x.judul.replace(/^Video \d+: (.)/, (_, c) => "Video kuis " + c),
+    [x.file],
+    i ? "" : hint,
+    [["Caption", x[network]]],
+  ]);
 
 // Each post: when, title, files, note, then [label, text] pairs to copy.
 const groups = [
@@ -85,6 +98,12 @@ const groups = [
         "",
         [["Caption", bioScore]],
       ],
+      ...quizzes(
+        "instagram",
+        "Unggahan",
+        5,
+        "Unggah sebagai Reels, satu video per hari.",
+      ),
     ],
   ],
   [
@@ -272,6 +291,12 @@ const groups = [
           ],
         ],
       ],
+      ...quizzes(
+        "x",
+        "Video tambahan",
+        1,
+        "Unggah setelah konten di atas selesai, atau sebagai unggahan kedua pada hari yang sama.",
+      ),
     ],
   ],
   [
@@ -315,22 +340,23 @@ const groups = [
           ],
         ],
       ],
+      ...quizzes("tiktok", "Unggahan", 2),
       [
-        "Unggahan 2",
+        "Unggahan 6",
         "Poster kuis",
         [quiz],
         "Unggah sebagai foto.",
         [["Caption", bioQuiz], answer],
       ],
       [
-        "Unggahan 3",
+        "Unggahan 7",
         "Video promosi",
         [video],
         "Unggah beberapa jam setelah poster kuis, karena video ini membuka jawabannya.",
         [["Caption", bioScore]],
       ],
       [
-        "Unggahan 4, besok",
+        "Unggahan 8",
         "Poster skor",
         [story],
         "Unggah sebagai foto.",
@@ -370,6 +396,7 @@ const groups = [
         "",
         [["Caption", linkScore + tags]],
       ],
+      ...quizzes("facebook", "Unggahan", 4),
     ],
   ],
   [
@@ -401,6 +428,7 @@ const groups = [
         "",
         [["Caption", linkScore]],
       ],
+      ...quizzes("whatsapp", "Kiriman", 4),
     ],
   ],
   [
@@ -431,7 +459,7 @@ const size = (file) => {
     : Math.round(n / 1e3) + " KB";
 };
 const media = (file, title, i, all) => `<div class="berkas">
-${file.endsWith("mp4") ? `<video src="unduh/${file}" controls playsinline preload="metadata"></video>` : `<img src="unduh/${file}" alt="" loading="lazy">`}
+${file.endsWith("mp4") ? `<video src="unduh/${file}" controls playsinline preload="none"></video>` : `<img src="unduh/${file}" alt="" loading="lazy">`}
 <a href="unduh/${file}" download="${file}" aria-label="Unduh ${esc(title)}${all > 1 ? " " + (i + 1) : ""}">Unduh${all > 1 ? " " + (i + 1) : ""}</a><small>${size(file)}</small></div>`;
 const post = ([when, title, files, hint, copies, names]) => `<article>
 <p class="kapan">${when}</p><h3>${esc(title)}</h3>${hint ? `<p>${esc(hint)}</p>` : ""}
@@ -478,7 +506,11 @@ ${groups.map(([id, name, hint, posts]) => `<section id="${id}">\n<h2>${name}</h2
 const parts = [...document.querySelectorAll("section")], tabs = [...document.querySelectorAll(".pilih a")];
 function show(id, move) {
   if (!parts.some((x) => x.id === id)) id = parts[0].id;
-  for (const x of parts) x.hidden = x.id !== id;
+  for (const x of parts) {
+    x.hidden = x.id !== id;
+    // Only the videos on screen load their preview, to save mobile data.
+    if (!x.hidden) for (const v of x.querySelectorAll("video")) v.preload = "metadata";
+  }
   for (const x of tabs) x.hash === "#" + id ? x.setAttribute("aria-current", "true") : x.removeAttribute("aria-current");
   if (move) scrollTo(0, 0);
 }
