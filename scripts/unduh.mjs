@@ -282,9 +282,22 @@ const groups = [
       [
         "Sekali saja",
         "Banner profil",
-        ["tiktok-banner-profil.png"],
-        "Perbarui TikTok, buka Profil, Edit profil, lalu Tambah latar belakang atau Ubah latar belakang (nama tombol bisa berbeda). Geser sampai alamat situs terlihat utuh, lalu simpan. Jika tombolnya belum ada, fitur ini belum sampai ke akun Anda, jadi pakai poster sematan dulu.",
+        ["tiktok-banner-profil-2.png", "tiktok-banner-polos.png"],
+        "Perbarui TikTok, buka Profil, Edit profil, lalu Tambah latar belakang atau Ubah latar belakang (nama tombol bisa berbeda). Pakai banner pertama dan geser sampai alamat situs berada di antara ikon atas, di atas nama. Kalau tetap menabrak nama, pakai banner polos.",
         [],
+        ["Banner dengan alamat situs", "Banner polos"],
+      ],
+      [
+        "Sekali saja",
+        "Bio TikTok",
+        [],
+        "Di Edit profil, tempel di bagian Bio.",
+        [
+          [
+            "Bio",
+            "5 paket latihan SKD CPNS gratis\nasnlo3p.my.id\nBukan akun resmi BKN",
+          ],
+        ],
       ],
       [
         "Unggahan 1",
@@ -420,9 +433,9 @@ const size = (file) => {
 const media = (file, title, i, all) => `<div class="berkas">
 ${file.endsWith("mp4") ? `<video src="unduh/${file}" controls playsinline preload="metadata"></video>` : `<img src="unduh/${file}" alt="" loading="lazy">`}
 <a href="unduh/${file}" download="${file}" aria-label="Unduh ${esc(title)}${all > 1 ? " " + (i + 1) : ""}">Unduh${all > 1 ? " " + (i + 1) : ""}</a><small>${size(file)}</small></div>`;
-const post = ([when, title, files, hint, copies]) => `<article>
+const post = ([when, title, files, hint, copies, names]) => `<article>
 <p class="kapan">${when}</p><h3>${esc(title)}</h3>${hint ? `<p>${esc(hint)}</p>` : ""}
-${files.length ? `<div class="media${files.length > 1 ? " banyak" : ""}">${files.map((f, i) => media(f, title, i, files.length)).join("\n")}</div>` : ""}
+${files.length ? `<div class="media${files.length > 1 && !names ? " banyak" : ""}">${files.map((f, i) => (names ? `<div><b>${names[i]}</b>${media(f, names[i], 0, 1)}</div>` : media(f, title, i, files.length))).join("\n")}</div>` : ""}
 ${copies.map(([label, value]) => `<div class="teks"><b>${label}</b><pre>${esc(value)}</pre><button type="button" aria-label="Salin ${label.toLowerCase()}, ${esc(title)}">Salin ${label.split(",")[0].toLowerCase()}</button></div>`).join("\n")}
 </article>`;
 
