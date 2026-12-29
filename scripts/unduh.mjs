@@ -280,21 +280,44 @@ const groups = [
     "Tulis asnlo3p.my.id di bio, karena tautan di caption tidak bisa diketuk.",
     [
       [
+        "Sekali saja",
+        "Banner profil",
+        ["tiktok-banner-profil.png"],
+        "Perbarui TikTok, buka Profil, Edit profil, lalu Tambah latar belakang atau Ubah latar belakang (nama tombol bisa berbeda). Geser sampai alamat situs terlihat utuh, lalu simpan. Jika tombolnya belum ada, fitur ini belum sampai ke akun Anda, jadi pakai poster sematan dulu.",
+        [],
+      ],
+      [
         "Unggahan 1",
+        "Poster untuk disematkan",
+        ["tiktok-poster-sematan.png"],
+        "Unggah sebagai foto. Setelah tayang, buka unggahannya, ketuk titik tiga, lalu Sematkan.",
+        [
+          [
+            "Caption",
+            text(
+              "Latihan SKD CPNS 2027 gratis: 5 paket, 550 soal, lengkap dengan skor dan pembahasan. Tanpa akun.",
+              "Ketik asnlo3p.my.id di browser Anda.",
+              `${note}\n#CPNS2027 #SKDCPNS #LatihanSKD #SoalHOTS`,
+            ),
+          ],
+        ],
+      ],
+      [
+        "Unggahan 2",
         "Poster kuis",
         [quiz],
         "Unggah sebagai foto.",
         [["Caption", bioQuiz], answer],
       ],
       [
-        "Unggahan 2",
+        "Unggahan 3",
         "Video promosi",
         [video],
         "Unggah beberapa jam setelah poster kuis, karena video ini membuka jawabannya.",
         [["Caption", bioScore]],
       ],
       [
-        "Unggahan 3, besok",
+        "Unggahan 4, besok",
         "Poster skor",
         [story],
         "Unggah sebagai foto.",
