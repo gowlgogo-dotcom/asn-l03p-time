@@ -70,7 +70,7 @@ test("Paket gratis 2 sampai 5 berisi 110 soal yang sah dan tidak kembar", () => 
     }
   }
 });
-test("Soal Hot berisi tepat 5 soal sah dari setiap paket berbayar", () => {
+test("Soal HOTS berisi tepat 5 soal sah dari setiap paket berbayar", () => {
   const sets = JSON.parse(
     readFileSync(new URL("../public/hot.json", import.meta.url), "utf8"),
   );

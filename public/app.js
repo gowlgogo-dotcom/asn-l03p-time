@@ -202,7 +202,7 @@ const icons = {
   TWK: "M6 21V4m0 1c4-2.500 7 2 12 0v9c-5 2-8-2.500-12 0",
   TIU: "M5 5h14v14H5zM8.500 9h3m-1.500-1.500v3M14 9h2.500M8.700 14l2.300 2.300m0-2.300-2.300 2.300M14 14.300h2.500M14 16.300h2.500",
   TKP: "M12 20s-7.500-4.200-7.500-9.700A4 4 0 0 1 12 8a4 4 0 0 1 7.500 2.300C19.500 15.800 12 20 12 20z",
-  Hot: "M12 3c.5 4 5 5.500 5 10.500a5 5 0 0 1-10 0c0-2 .8-3 2-4 .2 1.500.8 2.200 1.700 2.500C10.500 9 10.500 6 12 3z",
+  Hot: "M9.500 17h5M10.300 20h3.400M9.500 17c0-2-3-3.200-3-7a5.500 5.500 0 0 1 11 0c0 3.800-3 5-3 7",
 };
 const icon = (name) =>
   `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[name]}"/></svg>`;
@@ -258,7 +258,7 @@ function home() {
     <div class="actions">${btn("Mulai simulasi gratis", "fullExam()", "go")}${btn("Latihan cepat 9 menit", "start()", "secondary")}</div>
     </section>
     <section class="band"><h2>Latihan singkat</h2>
-    <div class="tiles">${types.map((t, i) => tile(t, t, names[i].replace("Tes ", ""), `start('${t}')`)).join("")}${tile("Hot", "Soal Hot", "Contoh soal langganan", "go('Langganan')")}</div></section>
+    <div class="tiles">${types.map((t, i) => tile(t, t, names[i].replace("Tes ", ""), `start('${t}')`)).join("")}${tile("Hot", "Soal HOTS", "Analisis dan penalaran", "go('Langganan')")}</div></section>
     <section class="band"><h2>Pilih latihan</h2>
     <div class="choose">
     <div class="free"><h3>${icon("Gratis")}Gratis</h3><b class="num">Rp0</b>
@@ -271,7 +271,7 @@ function home() {
     <section class="band guide"><h2>Petunjuk</h2>
     <ol class="rows">
     <li><b class="num">1</b><div><h3>Kerjakan paket gratis</h3><p>Tersedia 5 paket lengkap di halaman Gratis, tanpa akun dan tanpa pembayaran.</p></div></li>
-    <li><b class="num">2</b><div><h3>Pelajari contoh Soal Hot</h3><p>Setiap paket langganan menyediakan 5 soal contoh yang dapat dikerjakan tanpa biaya.</p></div></li>
+    <li><b class="num">2</b><div><h3>Coba Soal HOTS</h3><p>Setiap paket langganan menyediakan 5 contoh soal analisis dan penalaran yang dapat dikerjakan tanpa biaya.</p></div></li>
     <li><b class="num">3</b><div><h3>Berlangganan untuk akses penuh</h3><p>${practiceOnly ? `Biaya langganan ${money(price)} untuk 15 paket. Pembelian belum dibuka.` : `Lakukan pembayaran ${money(price)} melalui QRIS. Setelah pembayaran diverifikasi admin, 15 paket dapat diakses melalui akun Gmail Anda.`}</p></div></li>
     </ol></section>
     <section class="band"><h2>Panduan SKD 2027</h2>
@@ -377,8 +377,9 @@ async function freePack(n) {
 const hotCount = 15;
 let hotSets, hot;
 function hotHome() {
-  return `<section class="band hot"><h2>${icon("Hot")}Soal Hot</h2>
-    <p>Lima soal pilihan dari setiap paket langganan, meliputi pola gambar, penalaran logis, hitungan, dan studi kasus integritas. Pembahasan ditampilkan setelah Anda menjawab.</p>
+  return `<section class="band hot"><h2>${icon("Hot")}Soal HOTS</h2>
+    <p>HOTS (Higher Order Thinking Skills) adalah soal yang menuntut analisis dan penalaran, bukan hafalan.</p>
+    <p>Lima soal pilihan dari setiap paket langganan, meliputi pola gambar, logika, penarikan kesimpulan, hitungan bertahap, dan studi kasus. Pembahasan ditampilkan setelah Anda menjawab.</p>
     <div class="hot-list">${Array.from({ length: hotCount }, (_, i) => taskBtn(`Paket ${i + 1}`, `await openHot(${i + 1})`).replace(/(\d+)<\/button>/, "<b>$1</b></button>")).join("")}</div>
     <small>Soal disusun untuk latihan mandiri dan bukan soal resmi BKN.</small></section>`;
 }
@@ -390,7 +391,7 @@ async function openHot(n) {
       hotSets = await r.json();
     } catch {
       throw offline(
-        "Soal Hot belum dapat dimuat. Periksa koneksi, lalu coba lagi.",
+        "Soal HOTS belum dapat dimuat. Periksa koneksi, lalu coba lagi.",
       );
     }
   if (exam || page !== "Langganan") return;
@@ -403,7 +404,7 @@ function drawHot(picked) {
     best = x.points.indexOf(5),
     done = picked !== undefined;
   main.innerHTML = `<article class="question">
-    <div class="row"><span class="chip Hot">Soal Hot · Paket ${n}</span><small>Soal ${i + 1} dari ${items.length}</small></div>
+    <div class="row"><span class="chip Hot">Soal HOTS · Paket ${n}</span><small>Soal ${i + 1} dari ${items.length}</small></div>
     <h2>${rich(x.q)}</h2>
     ${x.options.map((o, j) => `<button class="choice ${done ? (j === best ? "right" : j === picked ? "wrong" : "") : ""}" ${done ? "disabled" : ""} onclick="answerHot(${j})"><b>${"ABCDE"[j]}</b>${rich(o)}</button>`).join("")}
     ${done ? `<div id="hot-answer" role="status"><h3>${picked === best ? "✓ Jawaban benar" : `✗ Jawaban belum tepat. Jawaban terbaik adalah ${"ABCDE"[best]}.`}</h3><p>${esc(x.why)}</p></div>` : ""}
@@ -420,9 +421,9 @@ function nextHot() {
   if (++hot.i < hot.items.length) return drawHot();
   const { n, right, items } = hot;
   main.innerHTML = card(
-    `<small>Soal Hot, Paket ${n}</small><h1>${right} dari ${items.length} benar</h1>
+    `<small>Soal HOTS, Paket ${n}</small><h1>${right} dari ${items.length} benar</h1>
     <p>Anda telah mengerjakan ${items.length} dari 110 soal pada Paket SKD ${n}. ${practiceOnly ? "Paket lengkap belum dibuka. Silakan lanjutkan latihan dengan paket gratis." : "Berlangganan untuk mengakses seluruh soal dan pembahasannya."}</p>
-    <div class="actions">${n < hotCount ? taskBtn(`Lanjut ke Soal Hot Paket ${n + 1}`, `await openHot(${n + 1})`, "primary") : ""}${practiceOnly ? btn("Kerjakan paket gratis", "go('Gratis')") : btn("Lihat langganan", "go('Langganan')")}</div>`,
+    <div class="actions">${n < hotCount ? taskBtn(`Lanjut ke Soal HOTS Paket ${n + 1}`, `await openHot(${n + 1})`, "primary") : ""}${practiceOnly ? btn("Kerjakan paket gratis", "go('Gratis')") : btn("Lihat langganan", "go('Langganan')")}</div>`,
   );
   scrollTo(0, 0);
 }

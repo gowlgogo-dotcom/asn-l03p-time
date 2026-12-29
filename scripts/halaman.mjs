@@ -38,7 +38,12 @@ ${list([
 <h2>Kisi-kisi ${type} 2026/2027</h2><p>Materi berikut mengikuti ${rule}.</p>
 <ul>${topics.map((x) => `<li>${x}</li>`).join("")}</ul>
 <h2>Contoh soal ${type} dan pembahasan</h2>${samples(refs)}
-<h2>Cara berlatih</h2><p>${tips}</p>`,
+<h2>Cara berlatih</h2><p>${tips}</p>${
+    type === "TKP"
+      ? ""
+      : `
+<h2>Contoh soal HOTS</h2><p>HOTS (Higher Order Thinking Skills) adalah soal yang menuntut analisis dan penalaran, bukan hafalan. Tersedia 75 contoh soal HOTS gratis dengan pembahasan, sebagian besar TIU dan selebihnya TWK.</p><p><a href="./#langganan">Coba Soal HOTS</a></p>`
+  }`,
 });
 export const pages = [
   subject(
