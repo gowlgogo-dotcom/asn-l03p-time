@@ -54,9 +54,13 @@ test("Paket Spark hanya berisi aset publik, tanpa konfigurasi server", () => {
   // Every promo file is linked from its page, and nothing else is in the folder.
   assert.deepEqual(
     readdirSync(join(folder, "public/unduh")).sort(),
-    [...read("unduh.html").matchAll(/download="([\w-]+\.(?:png|mp4))"/g)]
-      .map((x) => x[1])
-      .sort(),
+    [
+      ...new Set(
+        [
+          ...read("unduh.html").matchAll(/download="([\w-]+\.(?:png|mp4))"/g),
+        ].map((x) => x[1]),
+      ),
+    ].sort(),
   );
   assert.match(read("unduh.html"), /noindex/);
   assert(!/unduh/.test(read("sitemap.xml") + read("index.html")));
