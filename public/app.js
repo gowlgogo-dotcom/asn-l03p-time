@@ -168,9 +168,10 @@ function nav() {
     me.user || (!practiceOnly && localStorage.session ? "Akun" : "Masuk");
   $("menu").innerHTML = [
     "Beranda",
-    ...(practiceOnly ? [] : ["Paket saya"]),
+    "Gratis",
+    "Langganan",
     "Riwayat",
-    ...(practiceOnly ? [] : ["Transaksi", "Komunitas"]),
+    ...(practiceOnly ? [] : ["Komunitas"]),
     "Bantuan",
     ...(me.admin ? ["Admin"] : []),
   ]
@@ -193,18 +194,75 @@ function home() {
     <h1>ASN<br>2027</h1>
     <p class="lead">Latihan SKD terpadu</p>
     <p>30 soal TWK, 35 TIU, dan 45 TKP dalam 100 menit. Nilai dan pembahasan langsung keluar.</p>
-    <div class="actions">${btn("Mulai simulasi", "fullExam()", "go")}${btn("Latihan cepat 9 menit", "start()", "secondary")}</div>
+    <div class="actions">${btn("Mulai simulasi gratis", "fullExam()", "go")}${btn("Latihan cepat 9 menit", "start()", "secondary")}</div>
     </section>
-    ${
-      practiceOnly
-        ? `<section class="band"><h2>Paket gratis</h2>
-    <ol class="rows">${[1, 2, 3, 4, 5].map((n) => `<li><b class="num">${n}</b><div><h3>Simulasi SKD ${n}</h3><small>110 soal, 100 menit</small></div>${taskBtn("Mulai paket " + n, `await freePack(${n})`, "primary")}</li>`).join("")}</ol></section>`
-        : ""
-    }
-    ${hotHome()}
-    <section class="band sky"><div class="row"><h2>Latihan per materi</h2>${btn("Lihat riwayat", "go('Riwayat')", "plain")}</div>
+    <section class="band"><h2>Pilih latihan</h2>
+    <div class="choose">
+    <div class="sky"><h3>Gratis</h3><b class="num">Rp0</b>
+    <ul><li>5 paket lengkap, 550 soal</li><li>Langsung mulai, tanpa akun</li><li>Nilai dan pembahasan setelah selesai</li></ul>
+    ${btn("Buka latihan gratis", "go('Gratis')", "primary")}</div>
+    <div class="paid"><h3>Langganan</h3><b class="num">${money(price)}</b>
+    <ul><li>15 paket lengkap, 1.650 soal</li><li>Satu harga untuk semua paket</li><li>Terbuka di akun Gmail yang membeli</li></ul>
+    ${btn("Lihat langganan", "go('Langganan')")}</div>
+    </div></section>
+    <section class="band guide"><h2>Petunjuk</h2>
+    <ol class="rows">
+    <li><b class="num">1</b><div><h3>Mulai dari yang gratis</h3><p>Kerjakan 5 paket di halaman Gratis. Tidak perlu login atau membayar.</p></div></li>
+    <li><b class="num">2</b><div><h3>Coba Soal Hot</h3><p>Setiap paket langganan punya 5 soal contoh yang boleh dicoba siapa saja.</p></div></li>
+    <li><b class="num">3</b><div><h3>Berlangganan jika cocok</h3><p>${practiceOnly ? `Harganya ${money(price)} untuk 15 paket. Pembelian belum dibuka.` : `Bayar ${money(price)} lewat QRIS. Setelah admin memeriksa pembayaran, 15 paket terbuka di akun Gmail Anda.`}</p></div></li>
+    </ol></section>`;
+}
+// The subscription covers every paid pack. The server's own price replaces this once it is known.
+let price = 40000;
+function freePage() {
+  const more = (me.packs || []).filter((x) => x.free);
+  main.innerHTML = `<section class="band sky"><h2>Gratis</h2>
+    <p>Semua latihan di halaman ini bebas dikerjakan, tanpa akun dan tanpa membayar.</p></section>
+    <section class="band"><h2>5 paket lengkap</h2>
+    <ol class="rows">${[1, 2, 3, 4, 5].map((n) => `<li><b class="num">${n}</b><div><h3>Simulasi SKD ${n}</h3><small>110 soal, 100 menit</small></div>${taskBtn("Mulai paket " + n, `await freePack(${n})`, "primary")}</li>`).join("")}</ol>
+    ${more.length ? `<h2 class="next">Paket gratis lain</h2>${packRows(more)}` : ""}</section>
+    <section class="band sky"><h2>Latihan per materi</h2>
     <div class="subjects">${types.map((t, i) => `<div><b class="num">${t}</b><h3>${names[i]}</h3><small>3 soal, 3 menit</small>${btn("Mulai latihan", `start('${t}')`)}</div>`).join("")}</div>
     <small>Soal latihan mandiri, bukan soal resmi BKN. Hasil latihan gratis tersimpan di browser ini.</small></section>`;
+}
+const packRows = (packs) =>
+  `<ul class="rows packs">${packs
+    .sort((a, b) => a.title.localeCompare(b.title, "id", { numeric: true }))
+    .map(
+      (x) =>
+        `<li><h3>${esc(x.title)}</h3>${taskBtn("Mulai ujian", `const x=await api('start',{id:'${x.id}'});if(!exam)begin(x)`, "primary")}</li>`,
+    )
+    .join("")}</ul>`;
+function subscribePage(offer) {
+  const open = me.premium || me.admin,
+    paid = (me.packs || []).filter((x) => !x.free),
+    pending = me.orders?.some((x) => x.status === "Menunggu");
+  const status = me.admin
+    ? "Administrator. Semua paket terbuka."
+    : me.premium
+      ? "Langganan aktif hingga " + date(me.until) + "."
+      : practiceOnly
+        ? "Pembelian belum dibuka. Sambil menunggu, coba 5 soal dari setiap paket."
+        : pending
+          ? "Pembayaran sedang diperiksa admin. Halaman ini terbuka sendiri setelah disetujui."
+          : "Paket masih terkunci di akun ini.";
+  main.innerHTML = `<section class="band paid"><h2>Langganan</h2>
+    <b class="num">${money(price)}</b>
+    <p>Satu harga untuk 15 paket lengkap, 1.650 soal${offer ? `. Masa aktif ${offer.days} hari` : ""}.</p>
+    <p class="status">${me.user || practiceOnly ? status : "Masuk untuk membeli, atau untuk membuka paket yang sudah Anda beli. Paket terbuka di akun Gmail yang membeli."}</p>
+    ${me.user || practiceOnly ? "" : btn("Masuk dengan Google", "go('Akun')")}</section>
+    ${open ? `<section class="band"><h2>Paket Anda</h2>${paid.length ? packRows(paid) : "<p>Belum ada paket terbit.</p>"}</section>` : ""}
+    ${
+      me.user && !me.admin
+        ? `<section class="band"><h2>${me.premium ? "Perpanjang" : "Cara membeli"}</h2>${
+            offer
+              ? `<p>Pindai QRIS, bayar ${money(offer.price)}, lalu unggah bukti transfer. Paket akan terbuka untuk akun <b>${esc(me.email)}</b>.</p><img alt="QRIS merchant" src="${esc(offer.url)}"><input type="file" id="file" aria-label="Bukti transfer" accept="image/png,image/jpeg">${taskBtn("Kirim bukti", `await pay(${offer.price},${offer.days})`, "primary")}`
+              : "<p>Pembayaran belum dibuka.</p>"
+          }${me.orders.length ? '<h2 class="next">Transaksi Anda</h2>' + orders(me.orders, false) : ""}</section>`
+        : ""
+    }
+    ${open ? "" : hotHome()}`;
+  if (pending) waitApproval();
 }
 function fullExam() {
   begin({
@@ -230,7 +288,7 @@ async function freePack(n) {
       );
     }
   }
-  if (exam || page !== "Beranda") return;
+  if (exam || page !== "Gratis") return;
   begin({
     items,
     title: `Paket gratis ${n} · 110 soal`,
@@ -242,7 +300,7 @@ const hotCount = 15;
 let hotSets, hot;
 function hotHome() {
   return `<section class="band hot"><h2>Soal Hot</h2>
-    <p>Berani coba? Lima soal pilihan dari setiap paket berbayar: pola gambar, teka-teki logika, hitungan, dan kasus integritas. Pembahasan langsung muncul.</p>
+    <p>Berani coba? Ini 5 soal contoh dari setiap paket langganan: pola gambar, teka-teki logika, hitungan, dan kasus integritas. Pembahasan langsung muncul. Soal lainnya terbuka setelah berlangganan.</p>
     <div class="hot-list">${Array.from({ length: hotCount }, (_, i) => taskBtn(`Paket ${i + 1}`, `await openHot(${i + 1})`).replace(/(\d+)<\/button>/, "<b>$1</b></button>")).join("")}</div>
     <small>Soal latihan buatan sendiri, bukan bocoran atau soal resmi ujian.</small></section>`;
 }
@@ -257,7 +315,7 @@ async function openHot(n) {
         "Soal Hot belum bisa dimuat. Periksa koneksi, lalu coba lagi.",
       );
     }
-  if (exam || page !== "Beranda") return;
+  if (exam || page !== "Langganan") return;
   hot = { n, i: 0, right: 0, items: hotSets[n - 1].map(shuffled) };
   drawHot();
 }
@@ -271,7 +329,7 @@ function drawHot(picked) {
     <h2>${rich(x.q)}</h2>
     ${x.options.map((o, j) => `<button class="choice ${done ? (j === best ? "right" : j === picked ? "wrong" : "") : ""}" ${done ? "disabled" : ""} onclick="answerHot(${j})"><b>${"ABCDE"[j]}</b>${rich(o)}</button>`).join("")}
     ${done ? `<div id="hot-answer" role="status"><h3>${picked === best ? "✓ Benar!" : `✗ Belum tepat. Jawabannya ${"ABCDE"[best]}.`}</h3><p>${esc(x.why)}</p></div>` : ""}
-    <div class="row exam-actions">${btn("Keluar", "go('Beranda')")}${done ? btn(i < items.length - 1 ? "Berikutnya →" : "Lihat hasil", "nextHot()", "primary") : ""}</div>
+    <div class="row exam-actions">${btn("Keluar", "go('Langganan')")}${done ? btn(i < items.length - 1 ? "Berikutnya →" : "Lihat hasil", "nextHot()", "primary") : ""}</div>
     </article>`;
   if (done) $("hot-answer").scrollIntoView({ block: "nearest" });
   else scrollTo(0, 0);
@@ -286,7 +344,7 @@ function nextHot() {
   main.innerHTML = card(
     `<small>SOAL HOT · PAKET ${n}</small><h1>${right} dari ${items.length} benar</h1>
     <p>Ini baru ${items.length} dari 110 soal di Paket SKD ${n}. ${practiceOnly ? "Paket lengkapnya belum dibuka. Sambil menunggu, kerjakan paket gratis." : "Berlangganan untuk membuka semua soal dan pembahasannya."}</p>
-    <div class="actions">${n < hotCount ? taskBtn(`Coba Soal Hot Paket ${n + 1}`, `await openHot(${n + 1})`, "primary") : ""}${practiceOnly ? btn("Kerjakan paket gratis", "go('Beranda')") : btn("Lihat paket", "go('Paket saya')")}</div>`,
+    <div class="actions">${n < hotCount ? taskBtn(`Coba Soal Hot Paket ${n + 1}`, `await openHot(${n + 1})`, "primary") : ""}${practiceOnly ? btn("Kerjakan paket gratis", "go('Gratis')") : btn("Lihat langganan", "go('Langganan')")}</div>`,
   );
   scrollTo(0, 0);
 }
@@ -519,7 +577,7 @@ async function enter(credential) {
       await api("google", { data: credential }),
     );
     window.google?.accounts?.id?.cancel();
-    go("Paket saya");
+    go("Langganan");
   } catch (e) {
     if (page === "Akun" || $("google")) failed("Akun", e);
     else say(e.message);
@@ -565,7 +623,7 @@ function failed(p, e) {
     `<h2>Halaman belum dapat dimuat</h2><p class="error" role="alert">${esc(e.message)}</p>` +
       btn("Coba lagi", `go('${p}')`, "primary") +
       " " +
-      btn("Latihan gratis", "go('Beranda')"),
+      btn("Latihan gratis", "go('Gratis')"),
   );
 }
 async function go(p) {
@@ -575,8 +633,8 @@ async function go(p) {
   clearInterval(timer);
   nav();
   // Free practice never waits for the account server.
-  if (p === "Beranda") {
-    home();
+  if (p === "Beranda" || p === "Gratis") {
+    p === "Gratis" ? freePage() : home();
     if (!practiceOnly && localStorage.session)
       api("me")
         .then((x) => {
@@ -585,7 +643,11 @@ async function go(p) {
         .catch((e) => {
           if (!e.retry) say(e.message);
         })
-        .finally(() => page === p && !exam && nav());
+        .finally(() => {
+          if (page !== p || exam) return;
+          nav();
+          if (p === "Gratis" && me.packs?.some((x) => x.free)) freePage();
+        });
     return;
   }
   main.innerHTML = '<p id="loading" role="status">Memuat…</p>';
@@ -639,6 +701,12 @@ async function show(p, current) {
     );
     return;
   }
+  if (p === "Langganan") {
+    const offer = me.user ? await api("offer") : null;
+    if (!current()) return;
+    price = offer?.price || price;
+    return subscribePage(offer);
+  }
   if (practiceOnly) return home();
   if (p === "Bantuan") {
     main.innerHTML =
@@ -665,61 +733,13 @@ async function show(p, current) {
     );
     return;
   }
-  if (p === "Paket saya") {
-    const rows = [...me.packs].sort((a, b) =>
-      a.title.localeCompare(b.title, "id", { numeric: true }),
-    );
-    const folder = (name, free) => {
-      const packs = rows.filter((x) => x.free === free);
-      return (
-        `<h2>${name} · ${packs.length} paket</h2>` +
-        (packs
-          .map((x) =>
-            card(
-              `<div class="row"><b>${esc(x.title)}</b>${
-                x.open
-                  ? taskBtn(
-                      "Mulai ujian",
-                      `const x=await api('start',{id:'${x.id}'});if(!exam)begin(x)`,
-                      "primary",
-                    )
-                  : btn("Terkunci · Berlangganan", "go('Transaksi')")
-              }</div>`,
-            ),
-          )
-          .join("") || card("Belum ada paket terbit."))
-      );
-    };
-    main.innerHTML =
-      card(
-        me.admin
-          ? "Administrator"
-          : me.premium
-            ? "Langganan aktif hingga " + date(me.until)
-            : "Paket gratis bisa langsung dikerjakan. Paket berbayar terbuka setelah berlangganan.",
-      ) +
-      folder("Paket gratis", true) +
-      folder("Paket berbayar", false);
-  }
   if (p === "Komunitas")
     return me.premium
       ? chat("group")
       : (main.innerHTML = card(
           "Grup khusus pelanggan aktif. " +
-            btn("Berlangganan", "go('Transaksi')"),
+            btn("Berlangganan", "go('Langganan')"),
         ));
-  if (p === "Transaksi") {
-    const o = await api("offer");
-    if (!current()) return;
-    main.innerHTML =
-      card(
-        "<h2>Langganan SKD</h2>" +
-          (o
-            ? `<p>${money(o.price)} · ${o.days} hari. Pindai QRIS kemudian unggah bukti transfer.</p><p>Paket akan terbuka untuk akun <b>${esc(me.email)}</b>.</p><img alt="QRIS merchant" src="${esc(o.url)}"><input type="file" id="file" accept="image/png,image/jpeg">${taskBtn("Kirim bukti", `await pay(${o.price},${o.days})`, "primary")}`
-            : "Pembayaran belum dibuka."),
-      ) + orders(me.orders, false);
-    if (me.orders.some((x) => x.status === "Menunggu")) waitApproval();
-  }
   if (p === "Admin" && me.admin) {
     const r = await api("report");
     if (!current()) return;
@@ -791,7 +811,7 @@ function quick() {
   $("reply").textContent = /kode|akses|aktiv|paket/.test(q)
     ? "Paket berlangganan terbuka otomatis di akun Google yang membeli setelah admin memeriksa pembayaran. Tidak ada kode. Akun yang belum membeli bisa memakai paket gratis."
     : /bayar|qris|bukti/.test(q)
-      ? "Pindai QRIS di Transaksi dan unggah bukti JPG atau PNG."
+      ? "Pindai QRIS di Langganan dan unggah bukti JPG atau PNG."
       : /ujian|skor|waktu/.test(q)
         ? "Waktu berjalan sejak ujian dimulai. Buka Riwayat untuk melihat pembahasan."
         : /akun|masuk|sandi|google|gmail/.test(q)
@@ -819,17 +839,17 @@ function waitApproval() {
   const pending = me.orders.find((x) => x.status === "Menunggu").id;
   clearInterval(timer);
   timer = setInterval(async () => {
-    if (document.hidden || page !== "Transaksi" || exam) return;
+    if (document.hidden || page !== "Langganan" || exam) return;
     const x = await api("me").catch(() => null);
     const status = x?.orders.find((o) => o.id === pending)?.status;
-    if (!status || status === "Menunggu" || page !== "Transaksi" || exam)
+    if (!status || status === "Menunggu" || page !== "Langganan" || exam)
       return;
     me = x;
     if (status === "Aktif") {
-      go("Paket saya");
+      go("Langganan");
       say("Pembayaran disetujui. Semua paket sudah terbuka.");
     } else {
-      go("Transaksi");
+      go("Langganan");
       say("Pembayaran ditolak. Periksa bukti lalu kirim lagi.");
     }
   }, 15000);
@@ -894,7 +914,7 @@ async function receipt() {
 }
 async function pay(price, days) {
   await api("pay", { price, days, data: await receipt() });
-  go("Transaksi");
+  go("Langganan");
 }
 async function generate() {
   const kind = $("kind").value,
@@ -915,8 +935,9 @@ async function publish() {
   } catch {
     throw Error("Format JSON soal tidak terbaca. Periksa kembali drafnya.");
   }
-  await api("publish", { data: { ...data, free: $("free").checked } });
-  go("Paket saya");
+  const free = $("free").checked;
+  await api("publish", { data: { ...data, free } });
+  go(free ? "Gratis" : "Langganan");
 }
 function chat(id) {
   clearInterval(timer);

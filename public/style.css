@@ -210,7 +210,7 @@ main {
   padding: 32px 0 56px;
   min-height: 72vh;
 }
-main:has(.hero) {
+main:has(> .band) {
   padding: 0;
 }
 .hero,
@@ -386,6 +386,62 @@ main:has(.hero) {
   --fill: #fff;
   display: block;
   margin-top: 16px;
+}
+.choose {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 22px;
+  border: 2px solid var(--ink);
+}
+.choose > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(22px, 4vw, 40px);
+}
+.choose h3 {
+  font-size: 24px;
+}
+.choose ul {
+  margin: 18px 0 24px;
+  padding-left: 20px;
+}
+.choose button {
+  margin-top: auto;
+}
+.paid {
+  background: var(--navy);
+  color: #fff;
+}
+.paid p {
+  color: #d3e2f1;
+  max-width: 58ch;
+}
+.paid .status {
+  color: #fff;
+  font-weight: 700;
+}
+.band > .num,
+.choose .num {
+  display: block;
+  font-size: clamp(38px, 8vw, 64px);
+  margin-bottom: 10px;
+}
+.sky p,
+.sky li {
+  color: var(--ink);
+}
+.guide .rows li {
+  grid-template-columns: 74px 1fr;
+}
+.guide p {
+  margin: 4px 0 0;
+}
+.packs li {
+  grid-template-columns: 1fr auto;
+}
+.next {
+  margin-top: 40px;
 }
 footer {
   color: #d3e2f1;
@@ -657,6 +713,24 @@ p + b > .figure {
   }
   .rows button {
     padding-inline: 14px;
+  }
+  .guide .rows li {
+    grid-template-columns: 46px 1fr;
+  }
+  .packs li {
+    grid-template-columns: 1fr auto;
+  }
+  .choose {
+    grid-template-columns: 1fr;
+  }
+  .choose button {
+    width: 100%;
+  }
+  nav .wrap {
+    gap: 18px;
+  }
+  nav button {
+    font-size: 14px;
   }
   .subjects {
     grid-template-columns: 1fr;
