@@ -208,7 +208,7 @@ const icon = (name) =>
   `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[name]}"/></svg>`;
 // The public channel, separate from the admin's personal number below.
 const channel = () =>
-  `<h2>Saluran WhatsApp</h2><p>Ikuti saluran <b>SKD ASN LOOP TIME</b> untuk mendapatkan kabar terbaru.</p><a class="button primary" target="_blank" rel="noopener" href="https://whatsapp.com/channel/0029VbA2GytDJ6H588JydS1s">Ikuti saluran</a>`;
+  `<h2>Saluran WhatsApp</h2><p>Ikuti saluran <b>SKD ASN LOOP TIME</b> agar tidak ketinggalan kabar terbaru.</p><a class="button primary" target="_blank" rel="noopener" href="https://whatsapp.com/channel/0029VbA2GytDJ6H588JydS1s">Ikuti saluran</a>`;
 const whatsapp = (label = "Hubungi admin di WhatsApp") =>
   `<a class="button" target="_blank" rel="noopener" href="https://wa.me/6287814736427?text=${encodeURIComponent("Halo Admin ASN L03P TIME, saya ingin bertanya tentang latihan SKD.")}">${label}</a>`;
 // The ring fills up with the share of the maximum score.
@@ -231,7 +231,7 @@ function homeScore() {
   const best = attempts().sort((a, b) => total(b.result) - total(a.result))[0];
   if (!best)
     return `${countdown()}<div><h1>Berapa skor SKD Anda?</h1>
-    <p>Kerjakan 110 soal dalam 100 menit. Skor dan pembahasan tersedia segera setelah ujian selesai.</p></div>
+    <p>Ukur kesiapan Anda melalui simulasi 110 soal dalam 100 menit. Nilai dan pembahasan langsung tersedia setelah ujian.</p></div>
     ${ring("???", 0, 550)}`;
   const scores = sections(best.result);
   return `${countdown()}<div><h1>Skor SKD tertinggi Anda</h1>
@@ -262,20 +262,20 @@ function home() {
     </section>
     <section class="band"><h2>Latihan singkat</h2>
     <div class="tiles">${types.map((t, i) => tile(t, t, names[i].replace("Tes ", ""), `start('${t}')`)).join("")}${tile("Hot", "Soal HOTS", "Analisis dan penalaran", "go('Langganan')")}</div></section>
-    <section class="band"><h2>Pilih latihan</h2>
+    <section class="band"><h2>Pilih program latihan</h2>
     <div class="choose">
     <div class="free"><h3>${icon("Gratis")}Gratis</h3><b class="num">Rp0</b>
-    <ul><li>5 paket lengkap, 550 soal</li><li>Tanpa akun dan tanpa pembayaran</li><li>Dilengkapi nilai dan pembahasan</li></ul>
+    <ul><li>5 simulasi lengkap, 550 soal</li><li>Langsung mulai tanpa mendaftar</li><li>Nilai dan pembahasan setiap soal</li></ul>
     ${btn("Buka latihan gratis", "go('Gratis')", "primary")}</div>
     <div class="paid"><h3>${icon("Langganan")}Langganan</h3><b class="num">${money(price)}</b>
-    <ul><li>15 paket lengkap, 1.650 soal</li><li>Satu harga untuk semua paket</li><li>Akses melalui akun Gmail pembeli</li></ul>
+    <ul><li>15 simulasi lengkap, 1.650 soal</li><li>Sekali bayar untuk semua paket</li><li>Akses sampai SKD 2027 selesai</li></ul>
     ${btn("Lihat langganan", "go('Langganan')", "gold")}</div>
     </div></section>
-    <section class="band guide"><h2>Petunjuk</h2>
+    <section class="band guide"><h2>Cara memulai</h2>
     <ol class="rows">
-    <li><b class="num">1</b><div><h3>Kerjakan paket gratis</h3><p>Tersedia 5 paket lengkap di halaman Gratis, tanpa akun dan tanpa pembayaran.</p></div></li>
-    <li><b class="num">2</b><div><h3>Coba Soal HOTS</h3><p>Setiap paket langganan menyediakan 5 contoh soal analisis dan penalaran yang dapat dikerjakan tanpa biaya.</p></div></li>
-    <li><b class="num">3</b><div><h3>Berlangganan untuk akses penuh</h3><p>${practiceOnly ? `Biaya langganan ${money(price)} untuk 15 paket. Pembelian belum dibuka.` : `Lakukan pembayaran ${money(price)} melalui QRIS. Setelah pembayaran diverifikasi admin, 15 paket dapat diakses melalui akun Gmail Anda.`}</p></div></li>
+    <li><b class="num">1</b><div><h3>Mulai dari paket gratis</h3><p>Kerjakan satu simulasi untuk mengetahui nilai awal TWK, TIU, dan TKP Anda.</p></div></li>
+    <li><b class="num">2</b><div><h3>Asah penalaran dengan Soal HOTS</h3><p>Coba 5 soal pilihan dari setiap paket langganan tanpa biaya.</p></div></li>
+    <li><b class="num">3</b><div><h3>Lanjutkan dengan langganan</h3><p>${practiceOnly ? `Dapatkan 15 simulasi lengkap dengan sekali bayar ${money(price)}. Pembelian belum dibuka.` : `Bayar ${money(price)} melalui QRIS. Setelah pembayaran diverifikasi, 15 paket terbuka otomatis di akun Google Anda.`}</p></div></li>
     </ol></section>
     <section class="band"><h2>Panduan SKD 2027</h2>
     <div class="links">${guides.map(([file, name, note]) => `<a href="${file}"><b>${name}</b><small>${note}</small></a>`).join("")}</div>
@@ -295,14 +295,14 @@ function packBest(n) {
 }
 function freePage() {
   const more = (me.packs || []).filter((x) => x.free);
-  main.innerHTML = `<section class="top"><h1>Gratis</h1>
-    <p>Seluruh latihan di halaman ini dapat dikerjakan tanpa akun dan tanpa pembayaran.</p></section>
-    <section class="band"><h2>5 paket lengkap</h2>
+  main.innerHTML = `<section class="top"><h1>Latihan gratis</h1>
+    <p>Lima simulasi lengkap yang disusun menurut kisi-kisi SKD terbaru. Langsung mulai, tanpa akun dan tanpa pembayaran.</p></section>
+    <section class="band"><h2>Simulasi lengkap</h2>
     <ol class="rows">${[1, 2, 3, 4, 5].map((n) => `<li><b class="num">${n}</b><div><h3>Paket gratis ${n}</h3><small>110 soal, 100 menit</small>${packBest(n)}</div>${taskBtn("Mulai paket " + n, `await freePack(${n})`, "primary")}</li>`).join("")}</ol>
     ${more.length ? `<h2 class="next">Paket gratis lainnya</h2>${packRows(more)}` : ""}</section>
     <section class="band"><h2>Latihan per materi</h2>
     <div class="subjects">${types.map((t, i) => `<div class="${t}">${icon(t)}<div><h3>${t}</h3><small>${names[i]}<br>3 soal, 3 menit</small></div>${btn("Mulai latihan", `start('${t}')`)}</div>`).join("")}</div>
-    <small>Soal disusun untuk latihan mandiri dan bukan soal resmi BKN. Hasil latihan gratis tersimpan di browser ini.</small></section>`;
+    <small>Soal disusun untuk latihan mandiri dan bukan soal resmi BKN. Nilai Anda tersimpan di browser ini.</small></section>`;
 }
 const packRows = (packs) =>
   `<ul class="rows packs">${packs
@@ -321,14 +321,14 @@ function subscribePage(offer) {
     : me.premium
       ? "Langganan aktif hingga " + day(me.until) + "."
       : practiceOnly
-        ? "Pembelian belum dibuka. Saat ini tersedia 5 soal contoh dari setiap paket."
+        ? "Pembelian belum dibuka. Untuk saat ini, Anda dapat mencoba 5 Soal HOTS dari setiap paket."
         : pending
-          ? "Pembayaran Anda sedang diverifikasi admin. Akses akan terbuka otomatis setelah pembayaran disetujui."
-          : "Akun ini belum memiliki langganan aktif.";
-  main.innerHTML = `<section class="top paid"><h1>${icon("Langganan")}Langganan</h1>
+          ? "Pembayaran Anda sedang kami verifikasi. Paket terbuka otomatis setelah pembayaran disetujui."
+          : "Akun ini belum berlangganan. Ikuti langkah pembelian di bawah.";
+  main.innerHTML = `<section class="top paid"><h1>${icon("Langganan")}Paket langganan</h1>
     <b class="num">${money(price)}</b>
-    <p>Satu harga untuk 15 paket lengkap, 1.650 soal${offer ? `. Berlaku sampai SKD selesai, ${day(offer.until)}` : ""}.</p>
-    <p class="status">${me.user || practiceOnly ? status : "Silakan masuk untuk berlangganan atau mengakses paket yang telah Anda beli. Akses berlaku pada akun Gmail yang digunakan saat pembelian."}</p>
+    <p>Sekali bayar untuk 15 simulasi lengkap berisi 1.650 soal beserta pembahasannya.${offer ? ` Akses berlaku sampai SKD selesai, ${day(offer.until)}.` : ""}</p>
+    <p class="status">${me.user || practiceOnly ? status : "Masuk dengan akun Google untuk membeli atau membuka paket Anda. Akses berlaku pada akun yang digunakan saat pembelian."}</p>
     ${me.user || practiceOnly ? "" : btn("Masuk dengan Google", "go('Akun')", "gold")}${me.admin ? btn("Buka halaman admin", "go('Admin')", "gold") : me.premium ? btn("Buka komunitas", "go('Komunitas')", "gold") : ""}</section>
     ${open ? `<section class="band"><h2>Paket Anda</h2>${paid.length ? packRows(paid) : "<p>Belum ada paket yang diterbitkan.</p>"}</section>` : ""}
     ${
@@ -343,7 +343,7 @@ function subscribePage(offer) {
         : ""
     }
     ${open ? "" : hotHome()}
-    ${me.admin ? "" : `<section class="band"><h2>Ada pertanyaan?</h2><p>Admin siap membantu melalui WhatsApp di nomor 0878-1473-6427.</p>${whatsapp()}</section>`}`;
+    ${me.admin ? "" : `<section class="band"><h2>Butuh bantuan?</h2><p>Admin kami siap menjawab pertanyaan Anda melalui WhatsApp di nomor 0878-1473-6427.</p>${whatsapp()}</section>`}`;
   if (pending) waitApproval();
 }
 function fullExam() {
@@ -382,8 +382,8 @@ const hotCount = 15;
 let hotSets, hot;
 function hotHome() {
   return `<section class="band hot"><h2>${icon("Hot")}Soal HOTS</h2>
-    <p>HOTS (Higher Order Thinking Skills) adalah soal yang menuntut analisis dan penalaran, bukan hafalan.</p>
-    <p>Lima soal pilihan dari setiap paket langganan, meliputi pola gambar, logika, penarikan kesimpulan, hitungan bertahap, dan studi kasus. Pembahasan ditampilkan setelah Anda menjawab.</p>
+    <p>HOTS (Higher Order Thinking Skills) melatih Anda menganalisis dan menarik kesimpulan, bukan sekadar menghafal.</p>
+    <p>Coba lima soal pilihan dari setiap paket langganan, mulai dari pola gambar dan logika hingga studi kasus. Pembahasan muncul setelah Anda menjawab.</p>
     <div class="hot-list">${Array.from({ length: hotCount }, (_, i) => taskBtn(`Paket ${i + 1}`, `await openHot(${i + 1})`).replace(/(\d+)<\/button>/, "<b>$1</b></button>")).join("")}</div>
     <small>Soal disusun untuk latihan mandiri dan bukan soal resmi BKN.</small></section>`;
 }
@@ -886,13 +886,15 @@ async function show(p, current) {
                   )}</p></div>${btn("Pembahasan", "review(historyList[" + i + "])")}</li>`,
             )
             .join("")}</ol>`
-        : card("Belum ada hasil ujian."));
+        : card(
+            "Belum ada hasil ujian. Kerjakan simulasi pertama Anda untuk mulai memantau perkembangan nilai.",
+          ));
     return;
   }
   if (p === "Bantuan" && practiceOnly) {
     main.innerHTML =
       card(
-        "<h2>Bantuan latihan</h2><p>Gunakan nomor soal untuk berpindah soal dan memeriksa jawaban. Waktu ujian tetap berjalan apabila halaman ditutup. Untuk melanjutkan, buka kembali situs di browser yang sama.</p><p>Jawaban TWK dan TIU yang benar bernilai 5. Bobot TKP berkisar dari 1 hingga 5. Soal yang tidak dijawab bernilai 0.</p><p>Browser ini menyimpan 30 hasil terakhir. Pembahasan tersedia di halaman Riwayat.</p>" +
+        "<h1>Ada yang dapat kami bantu?</h1><h3>Selama ujian</h3><p>Ketuk nomor soal untuk berpindah dan meninjau jawaban. Waktu tetap berjalan meskipun halaman ditutup, dan ujian dapat dilanjutkan di browser yang sama.</p><h3>Penilaian</h3><p>Setiap jawaban TWK dan TIU yang benar bernilai 5. Jawaban TKP bernilai 1 sampai 5. Soal yang tidak dijawab bernilai 0.</p><h3>Hasil dan pembahasan</h3><p>Halaman Riwayat menyimpan 30 hasil terakhir di browser ini, lengkap dengan pembahasannya.</p>" +
           `<div class="actions">${btn("Buka riwayat", "go('Riwayat')")}${whatsapp()}</div>`,
       ) + card(channel());
     return;
@@ -907,7 +909,7 @@ async function show(p, current) {
   if (p === "Bantuan") {
     main.innerHTML =
       card(
-        '<h2>Bantuan</h2><input id="ask" placeholder="Ketik topik: ujian, akses, pembayaran, atau akun" oninput="quick()"><p id="reply"></p><div class="actions">' +
+        '<h1>Ada yang dapat kami bantu?</h1><input id="ask" placeholder="Ketik topik: ujian, akses, pembayaran, atau akun" oninput="quick()"><p id="reply"></p><div class="actions">' +
           ["Akses paket", "Pembayaran", "Ujian", "Akun"]
             .map((t) => btn(t, `$('ask').value='${t}';quick()`))
             .join(" ") +
@@ -918,7 +920,10 @@ async function show(p, current) {
           "Hubungi admin",
           me.user ? "chat('" + session().uid + "')" : "go('Akun')",
           "primary",
-        ) + (me.user ? "" : " Masuk dengan Google untuk mengirim pesan."),
+        ) +
+          (me.user
+            ? ""
+            : " Masuk dengan Google untuk mengirim pesan kepada admin."),
       ) +
       card(
         `<h3>WhatsApp admin</h3><p>0878-1473-6427</p>${whatsapp("Buka WhatsApp")}`,
