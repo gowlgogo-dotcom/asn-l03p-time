@@ -1,0 +1,44 @@
+name: Rilis situs
+
+# Pemicu push ke main ditambahkan setelah scripts/otomatis.mjs dijalankan pemilik.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: rilis
+  cancel-in-progress: false
+
+jobs:
+  rilis:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: node --test scripts/*.test.mjs
+      - name: Periksa versi yang tayang
+        id: situs
+        run: |
+          curl -fsS --retry 3 "https://asn-l03p-time.web.app/?asn=$GITHUB_RUN_ID" -o "$RUNNER_TEMP/situs.html"
+          if grep -q data-asn-practice "$RUNNER_TEMP/situs.html"; then
+            echo "gratis=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Versi berlangganan sedang tayang. Rilis otomatis versi gratis dilewati agar tidak menimpanya."
+          fi
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        if: steps.situs.outputs.gratis == 'true'
+        with:
+          workload_identity_provider: projects/721642827607/locations/global/workloadIdentityPools/github/providers/rilis
+          service_account: rilis-situs@asn-l03p-time.iam.gserviceaccount.com
+      - if: steps.situs.outputs.gratis == 'true'
+        run: node scripts/hosting.mjs

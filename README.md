@@ -10,6 +10,10 @@ Dari akar repositori, jalankan `node scripts/hosting.mjs --setup`. Skrip memerik
 
 Rilis ini tidak menautkan tagihan, membuat database, atau menerbitkan Functions dan Storage. Situs latihan tidak meminta data akun, menerima pembayaran, atau memanggil API privat. Bila sudah ada rilis selain latihan ini pada situs, skrip berhenti sebelum menimpanya. Jangan mengarahkan rilis ke proyek GO JAPAN.
 
+### Rilis otomatis
+
+Pemilik menjalankan `node scripts/otomatis.mjs` sekali di Cloud Shell. Skrip membuat akun layanan dengan izin Hosting, menghubungkannya ke GitHub melalui Workload Identity Federation tanpa kunci tersimpan, lalu menerbitkan situs. Hanya `.github/workflows/rilis.yml` di cabang `main` yang dapat memakainya. Setelah pemicu `push` diaktifkan, setiap commit di `main` langsung tayang, jadi gabungkan hanya perubahan yang sudah disetujui. Jika versi berlangganan sedang tayang, rilis otomatis versi gratis dilewati.
+
 ## Pengujian lokal
 
 Instal Node.js 22 dan Java 25. Dari akar repositori, gunakan emulator pada proyek sementara `demo-asn`. Data, email, dan transaksi tes bersifat sintetis.
