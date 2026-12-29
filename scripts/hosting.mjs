@@ -5,8 +5,8 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { setTimeout as wait } from "node:timers/promises";
 
-const root = fileURLToPath(new URL("../", import.meta.url));
-const marker = '<html lang="id" data-asn-practice>';
+export const root = fileURLToPath(new URL("../", import.meta.url));
+export const marker = '<html lang="id" data-asn-practice>';
 const assets = [
   "index.html",
   "app.js",
@@ -21,7 +21,7 @@ const assets = [
   "paket-5.json",
   "hot.json",
 ];
-const projectId = "asn-l03p-time";
+export const projectId = "asn-l03p-time";
 
 export function chooseProject(projects) {
   const matches = projects.filter((p) => p.projectId === projectId);
@@ -63,7 +63,7 @@ export function stage() {
   return folder;
 }
 
-function cli(cwd, ...args) {
+export function cli(cwd, ...args) {
   const opts = { cwd, encoding: "utf8" };
   const out = spawnSync(
     "npx",

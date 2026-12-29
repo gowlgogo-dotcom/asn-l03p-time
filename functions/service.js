@@ -6,6 +6,9 @@ const digest = (value) => createHash("sha256").update(value).digest("hex");
 initializeApp();
 const db = getFirestore(),
   env = process.env;
+// Everyone who bought this season shares one end date, set by UNTIL. Moving the
+// date moves it for every buyer. Change SEASON when a new season is sold.
+const SEASON = "SKD 2027";
 const check = (ok, msg = "Akses ditolak.") => {
   if (!ok) throw Object.assign(new Error(msg), { public: true });
 };
@@ -35,15 +38,20 @@ async function identity(method, data) {
 async function run(req) {
   const { action: a, id, data, message, room, answers } = req.body;
   const price = Number(env.PRICE),
-    days = Number(env.DAYS);
+    closes = /^\d{4}-\d{2}-\d{2}$/.test(env.UNTIL)
+      ? Date.parse(env.UNTIL + "T23:59:59+07:00") || 0
+      : 0;
+  // Sales stay closed until the paid packs are on the server.
   const offer =
+    ["offer", "pay"].includes(a) &&
     Number.isSafeInteger(price) &&
     price > 0 &&
-    Number.isInteger(days) &&
-    days > 0 &&
-    days <= 3650 &&
-    /^https:\/\//.test(env.QRIS_URL)
-      ? { price, days, url: env.QRIS_URL }
+    closes > Date.now() &&
+    /^https:\/\//.test(env.QRIS_URL) &&
+    (
+      await db.collection("packs").where("free", "==", false).count().get()
+    ).data().count >= Number(env.MIN_PACKS || 15)
+      ? { price, until: closes, url: env.QRIS_URL }
       : null;
   if (a === "offer") return offer;
   if (a === "config") return { clientId: env.GOOGLE_CLIENT_ID || null };
@@ -93,7 +101,7 @@ async function run(req) {
   const admin =
       !!env.ADMIN_EMAIL && s.email === env.ADMIN_EMAIL.trim().toLowerCase(),
     account = db.doc("members/" + uid),
-    until = (await read(account))?.until || 0;
+    until = (await read(account))?.season === SEASON ? closes : 0;
   const premium = admin || until > Date.now();
   const orders = db.collection("orders"),
     packs = db.collection("packs"),
@@ -124,10 +132,11 @@ async function run(req) {
       ),
     };
   if (a === "pay") {
+    check(!premium, "Akun ini telah memiliki akses ke semua paket.");
     check(
       offer &&
         offer.price === req.body.price &&
-        offer.days === req.body.days &&
+        offer.until === req.body.until &&
         typeof data === "string" &&
         data.length < 850000 &&
         /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(data),
@@ -141,7 +150,7 @@ async function run(req) {
         user: s.user,
         email: s.email,
         price,
-        days,
+        season: SEASON,
         time: Date.now(),
         status: "Menunggu",
       },
@@ -242,11 +251,7 @@ async function run(req) {
       check(o?.status === "Menunggu", "Transaksi ini telah diproses.");
       if (a === "approve") {
         // Access belongs to the Google account that sent the payment.
-        const buyer = db.doc("members/" + o.uid),
-          m = (await t.get(buyer)).data();
-        t.set(buyer, {
-          until: Math.max(Date.now(), m?.until || 0) + o.days * 86400000,
-        });
+        t.set(db.doc("members/" + o.uid), { season: o.season });
       }
       t.update(ref, {
         status: a === "approve" ? "Aktif" : "Ditolak",

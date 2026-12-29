@@ -11,7 +11,14 @@ const $ = (id) => document.getElementById(id),
       .replaceAll('"', "&quot;")
       .replaceAll("'", "&#39;");
 const money = (n) => "Rp" + n.toLocaleString("id-ID"),
-  date = (n) => new Date(n).toLocaleString("id-ID");
+  date = (n) => new Date(n).toLocaleString("id-ID"),
+  day = (n) =>
+    new Date(n).toLocaleDateString("id-ID", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "Asia/Jakarta",
+    });
 const btn = (name, call, c = "") =>
   `<button class="${c}" onclick="${call}">${esc(name)}</button>`;
 const card = (s) => "<article>" + s + "</article>",
@@ -189,6 +196,8 @@ const pencils = `<svg class="pencils" viewBox="0 0 300 1000" aria-hidden="true">
   ${pencil(0, 700, ["#fff", "#e9f1f7", "#bccddb"], "#0a1e42", "TWK")}
   ${pencil(107, 840, ["#c9e6f8", "#8fc7ea", "#5a9ccb"], "#0a1e42", "TIU")}
   ${pencil(214, 980, ["#39424f", "#141a24", "#05080f"], "#fff", "TKP")}</svg>`;
+const whatsapp = (label = "Hubungi admin di WhatsApp") =>
+  `<a class="button" target="_blank" rel="noopener" href="https://wa.me/6287814736427?text=${encodeURIComponent("Halo Admin ASN L03P TIME, saya ingin bertanya tentang latihan SKD.")}">${label}</a>`;
 // Split-flap tiles, like a station or stadium board.
 const tiles = (text) =>
   `<span class="tiles">${[...String(text)].map((c, i) => `<b style="--i:${i}">${c}</b>`).join("")}</span>`;
@@ -266,7 +275,7 @@ function subscribePage(offer) {
   const status = me.admin
     ? "Anda masuk sebagai administrator. Semua paket dapat diakses."
     : me.premium
-      ? "Langganan aktif hingga " + date(me.until) + "."
+      ? "Langganan aktif hingga " + day(me.until) + "."
       : practiceOnly
         ? "Pembelian belum dibuka. Saat ini tersedia 5 soal contoh dari setiap paket."
         : pending
@@ -274,20 +283,23 @@ function subscribePage(offer) {
           : "Akun ini belum memiliki langganan aktif.";
   main.innerHTML = `<section class="band paid"><h2>Langganan</h2>
     <b class="num">${money(price)}</b>
-    <p>Satu harga untuk 15 paket lengkap, 1.650 soal${offer ? `. Masa aktif ${offer.days} hari` : ""}.</p>
+    <p>Satu harga untuk 15 paket lengkap, 1.650 soal${offer ? `. Berlaku sampai SKD selesai, ${day(offer.until)}` : ""}.</p>
     <p class="status">${me.user || practiceOnly ? status : "Silakan masuk untuk berlangganan atau mengakses paket yang telah Anda beli. Akses berlaku pada akun Gmail yang digunakan saat pembelian."}</p>
     ${me.user || practiceOnly ? "" : btn("Masuk dengan Google", "go('Akun')")}</section>
     ${open ? `<section class="band"><h2>Paket Anda</h2>${paid.length ? packRows(paid) : "<p>Belum ada paket yang diterbitkan.</p>"}</section>` : ""}
     ${
       me.user && !me.admin
-        ? `<section class="band"><h2>${me.premium ? "Perpanjang" : "Cara membeli"}</h2>${
-            offer
-              ? `<p>Pindai QRIS, lakukan pembayaran sebesar ${money(offer.price)}, lalu unggah bukti transfer. Akses akan diberikan kepada akun <b>${esc(me.email)}</b>.</p><img alt="QRIS merchant" src="${esc(offer.url)}"><input type="file" id="file" aria-label="Bukti transfer" accept="image/png,image/jpeg">${taskBtn("Kirim bukti", `await pay(${offer.price},${offer.days})`, "primary")}`
-              : "<p>Pembayaran belum dibuka.</p>"
+        ? `<section class="band"><h2>${me.premium ? "Pembayaran" : "Cara membeli"}</h2>${
+            me.premium
+              ? "<p>Pembayaran Anda telah diterima.</p>"
+              : offer
+                ? `<ol class="pay"><li>Pindai QRIS di bawah. Jika membayar dari HP ini, simpan gambarnya lalu pilih dari galeri di aplikasi pembayaran Anda.</li><li>Pastikan nama penerima <b>GLOBAL GO</b>, lalu masukkan nominal <b>${money(offer.price)}</b>.</li><li>Unggah bukti transfer. Akses akan diberikan kepada akun <b>${esc(me.email)}</b> setelah diverifikasi admin.</li></ol><img class="qris" alt="QRIS GLOBAL GO, NMID ID1026579198288" src="${esc(offer.url)}"><p><a class="button" target="_blank" download="qris-asn-l03p.jpg" href="${esc(offer.url)}">Simpan gambar QRIS</a></p><h3>Bukti transfer</h3><input type="file" id="file" aria-label="Bukti transfer" accept="image/png,image/jpeg">${taskBtn("Kirim bukti", `await pay(${offer.price},${offer.until})`, "primary")}`
+                : "<p>Pembayaran belum dibuka.</p>"
           }${me.orders.length ? '<h2 class="next">Transaksi Anda</h2>' + orders(me.orders, false) : ""}</section>`
         : ""
     }
-    ${open ? "" : hotHome()}`;
+    ${open ? "" : hotHome()}
+    ${me.admin ? "" : `<section class="band"><h2>Ada pertanyaan?</h2><p>Admin siap membantu melalui WhatsApp di nomor 0878-1473-6427.</p>${whatsapp()}</section>`}`;
   if (pending) waitApproval();
 }
 function fullExam() {
@@ -853,7 +865,7 @@ async function show(p, current) {
   if (p === "Bantuan" && practiceOnly) {
     main.innerHTML = card(
       "<h2>Bantuan latihan</h2><p>Gunakan nomor soal untuk berpindah soal dan memeriksa jawaban. Waktu ujian tetap berjalan apabila halaman ditutup. Untuk melanjutkan, buka kembali situs di browser yang sama.</p><p>Jawaban TWK dan TIU yang benar bernilai 5. Bobot TKP berkisar dari 1 hingga 5. Soal yang tidak dijawab bernilai 0.</p><p>Browser ini menyimpan 30 hasil terakhir. Pembahasan tersedia di halaman Riwayat.</p>" +
-        btn("Buka riwayat", "go('Riwayat')"),
+        `<div class="actions">${btn("Buka riwayat", "go('Riwayat')")}${whatsapp()}</div>`,
     );
     return;
   }
@@ -878,6 +890,9 @@ async function show(p, current) {
           me.user ? "chat('" + session().uid + "')" : "go('Akun')",
           "primary",
         ) + (me.user ? "" : " Masuk dengan Google untuk mengirim pesan."),
+      ) +
+      card(
+        `<h3>WhatsApp admin</h3><p>0878-1473-6427</p>${whatsapp("Buka WhatsApp")}`,
       );
     return;
   }
@@ -911,6 +926,9 @@ async function show(p, current) {
             .filter((x) => x.id !== "group")
             .map((x) => btn(x.user || x.id, `chat('${x.id}')`))
             .join(" "),
+      ) +
+      card(
+        `<h3>Unggah semua paket</h3><p>Pilih berkas paket-berbayar.json. Paket yang sudah ada tidak diterbitkan dua kali. Pembelian terbuka setelah 15 paket berbayar tersedia.</p><input id="packs" type="file" aria-label="Berkas paket" accept=".json,application/json">${taskBtn("Terbitkan semua", "await publishAll()", "primary")}`,
       ) +
       card(
         `<h3>Generator soal</h3><p>Gunakan materi yang boleh dikirim ke Gemini. Periksa kunci dan pembahasan sebelum terbit.</p><select id="kind"><option value="pdf">PDF</option><option value="docx">Word DOCX</option><option value="form">Google Form</option><option value="drive">Google Drive</option><option value="sheet">Google Sheets</option></select><input id="file" type="file" accept=".pdf,.docx"><input id="source" placeholder="ID file Google">${taskBtn("Buat draf", "await generate()")} ${btn("Contoh format", "$('draft').value=JSON.stringify({title:'Latihan',items:bank},null,2)")}<textarea id="draft" placeholder="Tinjau JSON soal"></textarea><label><input id="free" type="checkbox"> Paket gratis untuk semua peserta terdaftar</label>${taskBtn("Terbitkan paket", "await publish()", "primary")}`,
@@ -1072,8 +1090,8 @@ async function receipt() {
     URL.revokeObjectURL(url);
   }
 }
-async function pay(price, days) {
-  await api("pay", { price, days, data: await receipt() });
+async function pay(price, until) {
+  await api("pay", { price, until, data: await receipt() });
   go("Langganan");
 }
 async function generate() {
@@ -1098,6 +1116,31 @@ async function publish() {
   const free = $("free").checked;
   await api("publish", { data: { ...data, free } });
   go(free ? "Gratis" : "Langganan");
+}
+async function publishAll() {
+  const f = $("packs").files[0];
+  if (!f) throw Error("Pilih berkas paket terlebih dahulu.");
+  const list = await f
+    .text()
+    .then(JSON.parse)
+    .catch(() => null);
+  if (
+    !Array.isArray(list) ||
+    !list.length ||
+    !list.every((x) => x?.title && Array.isArray(x.items))
+  )
+    throw Error("Berkas paket tidak dapat dibaca. Pilih berkas yang benar.");
+  // Titles already on the server are skipped, so a broken upload can be repeated.
+  const have = new Set((await api("me")).packs.map((x) => x.title));
+  for (const [i, x] of list.entries()) {
+    if (have.has(x.title)) continue;
+    say(`Menerbitkan paket ${i + 1} dari ${list.length}…`);
+    await api("publish", {
+      data: { title: x.title, items: x.items, free: x.free === true },
+    });
+  }
+  await go("Langganan");
+  say(`${list.length} paket telah tersedia.`);
 }
 function chat(id) {
   clearInterval(timer);

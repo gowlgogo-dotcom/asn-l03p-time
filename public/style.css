@@ -528,6 +528,7 @@ main:has(> .band) {
   margin-top: 16px;
 }
 a.button {
+  display: inline-block;
   border: 1px solid var(--ink);
   color: var(--ink);
   padding: 11px 18px;
@@ -1013,4 +1014,15 @@ p + b > .figure {
   .hero h1 {
     font-size: 128px;
   }
+}
+
+.qris {
+  width: 100%;
+  border: 1px solid var(--ink);
+}
+.pay {
+  padding-left: 22px;
+}
+.pay li {
+  margin-bottom: 10px;
 }

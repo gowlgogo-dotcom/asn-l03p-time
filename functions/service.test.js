@@ -18,8 +18,10 @@ test(
       ADMIN_EMAIL: "Boss@example.com",
       QRIS_URL: "https://example.invalid",
       PRICE: "10000",
-      DAYS: "30",
+      UNTIL: "2099-02-21",
+      MIN_PACKS: "0",
     });
+    const until = Date.parse("2099-02-21T23:59:59+07:00");
     const run = require("./service"),
       db = require("firebase-admin/firestore").getFirestore();
     const call = (uid, action, fields = {}) =>
@@ -43,7 +45,7 @@ test(
       member("pay", {
         data: "data:image/png;base64,AAAA",
         price: 10000,
-        days: 30,
+        until,
       }),
     );
     const png = await require("sharp")({
@@ -54,7 +56,7 @@ test(
     await member("pay", {
       data: "data:image/png;base64," + png.toString("base64"),
       price: 10000,
-      days: 30,
+      until,
     });
     const receipt = async (background) =>
       "data:image/png;base64," +
@@ -66,9 +68,9 @@ test(
           .toBuffer()
       ).toString("base64");
     const pay = async (uid, color) =>
-      call(uid, "pay", { data: await receipt(color), price: 10000, days: 30 });
+      call(uid, "pay", { data: await receipt(color), price: 10000, until });
     await assert.rejects(pay("student", "red"), /menunggu/);
-    await assert.rejects(pay("other", "white"), /pernah digunakan/);
+    await assert.rejects(pay("other", "white"), /telah digunakan/);
     // Repeated taps on a slow phone create one order only.
     const taps = await Promise.allSettled(
       ["red", "green", "blue"].map((color) => pay("other", color)),
@@ -109,7 +111,7 @@ test(
     assert.equal(buyer.premium, true);
     assert.equal(buyer.orders[0].status, "Aktif");
     assert.equal(buyer.orders[0].code, undefined);
-    assert(Math.abs(buyer.until - Date.now() - 30 * 86400000) < 60000);
+    assert.equal(buyer.until, until);
     assert.equal((await call("other", "me")).premium, false);
     await assert.rejects(member("activate", { id, data: "kode" }));
     await member("chat", { room: "group", message: "Halo" });
@@ -175,15 +177,18 @@ test(
       (await member("finish", { id: another.id, answers: [0] }))[0].value,
       5,
     );
-    // A renewal adds to the remaining days.
-    await pay("student", "purple");
-    const renewal = (await member("me")).orders.find(
-      (x) => x.status === "Menunggu",
-    );
-    await admin("approve", { id: renewal.id });
-    assert.equal((await member("me")).until, buyer.until + 30 * 86400000);
-    // An expired account keeps the free packs and loses the paid ones.
-    await db.doc("members/student").set({ until: Date.now() - 1 });
+    // One payment covers the season, and a new end date reaches every buyer.
+    await assert.rejects(pay("student", "purple"), /telah memiliki akses/);
+    process.env.UNTIL = "2099-03-07";
+    assert.equal((await member("me")).until, until + 14 * 86400000);
+    // Sales stay closed until enough paid packs are published.
+    process.env.MIN_PACKS = "2";
+    assert.equal(await member("offer"), null);
+    process.env.MIN_PACKS = "1";
+    assert.equal((await member("offer")).until, until + 14 * 86400000);
+    // After the end date the free packs stay open and the paid ones lock.
+    process.env.UNTIL = "2020-01-01";
+    assert.equal(await member("offer"), null);
     await assert.rejects(member("start", { id: pack.id }), /pelanggan/);
     await member("start", { id: gift.id });
     await member("logout");
