@@ -52,7 +52,7 @@ const quizzes = (network, label, first, hint = "Satu video per hari.") =>
     `${label} ${first + i}`,
     x.judul.replace(/^Video \d+: (.)/, (_, c) => "Video kuis " + c),
     [x.file],
-    i ? "" : hint,
+    x.lama ? "Versi lama, sedang dibuat ulang." : i ? "" : hint,
     [["Caption", x[network]]],
   ]);
 
