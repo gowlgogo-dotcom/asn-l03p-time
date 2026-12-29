@@ -20,6 +20,8 @@ const assets = [
   "paket-4.json",
   "paket-5.json",
   "hot.json",
+  // Proof of ownership for Google Search Console. Removing it ends the verification.
+  "google868961e4a9c63919.html",
   "ambang-batas-skd-2027.html",
   "ikon.svg",
   "jadwal-skd-2027.html",
