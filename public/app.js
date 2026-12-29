@@ -182,25 +182,43 @@ function nav() {
     "Bantuan",
     ...(me.admin ? ["Admin"] : []),
   ]
-    .map((n) => btn(n, `go('${n}')`, page === n ? "active" : ""))
+    .map(
+      (n) =>
+        `<button class="${page === n ? "active" : ""} ${["Komunitas", "Admin"].includes(n) ? "more" : ""}" ${page === n ? 'aria-current="page"' : ""} onclick="go('${n}')">${icon(n)}<span>${n}</span></button>`,
+    )
     .join("");
 }
-// One pencil per test section, cropped by the top edge of the hero.
-const pencil = (x, end, [light, mid, dark], ink, label) => `
-  <path fill="${light}" d="M${x} 0h26v${end - 118}h-26z"/><path fill="${mid}" d="M${x + 26} 0h34v${end - 118}h-34z"/><path fill="${dark}" d="M${x + 60} 0h26v${end - 118}h-26z"/>
-  <path fill="#e8f0f6" d="M${x} ${end - 119}h43v119z"/><path fill="#b4c8d8" d="M${x + 43} ${end - 119}h43l-43 119z"/>
-  <path fill="${light}" d="M${x} ${end - 120}h26q-6 24 -13 24t-13 -24z"/><path fill="${mid}" d="M${x + 26} ${end - 120}h34q-8 30 -17 30t-17 -30z"/><path fill="${dark}" d="M${x + 60} ${end - 120}h26q-6 24 -13 24t-13 -24z"/>
-  <path fill="#05080f" d="M${x + 30} ${end - 36}h26l-13 36z"/>
-  <text transform="translate(${x + 34} ${end - 148}) rotate(90)" text-anchor="end" fill="${ink}">${label}</text>`;
-const pencils = `<svg class="pencils" viewBox="0 0 300 1000" aria-hidden="true">
-  ${pencil(0, 700, ["#fff", "#e9f1f7", "#bccddb"], "#0a1e42", "TWK")}
-  ${pencil(107, 840, ["#c9e6f8", "#8fc7ea", "#5a9ccb"], "#0a1e42", "TIU")}
-  ${pencil(214, 980, ["#39424f", "#141a24", "#05080f"], "#fff", "TKP")}</svg>`;
+const icons = {
+  Beranda: "M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z",
+  Gratis:
+    "M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zm0 0v13",
+  Langganan: "M4 8l4 4 4-7 4 7 4-4-1.5 10h-13z",
+  Riwayat: "M12 7v5l3.5 2M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z",
+  Komunitas:
+    "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-6 8c0-3 2.5-5 6-5s6 2 6 5m1-8.2a3 3 0 0 0 0-5.6m2 13.8c2 0 3 0 3 0 0-2.200-1.200-4-3.200-4.700",
+  Bantuan:
+    "M4 12a8 7.500 0 1 1 3.500 6.200L4 19.500l1-3.500a7 7 0 0 1-1-4zm5.500-2a2.500 2.200 0 1 1 2.500 2.500v1m0 2.500v.1",
+  Admin: "M12 4l7 2.500V12c0 4-3 6.500-7 8-4-1.500-7-4-7-8V6.500zM9 12l2 2 4-4",
+  TWK: "M6 21V4m0 1c4-2.500 7 2 12 0v9c-5 2-8-2.500-12 0",
+  TIU: "M5 5h14v14H5zM8.500 9h3m-1.500-1.500v3M14 9h2.500M8.700 14l2.300 2.300m0-2.300-2.300 2.300M14 14.300h2.500M14 16.300h2.500",
+  TKP: "M12 20s-7.500-4.200-7.500-9.700A4 4 0 0 1 12 8a4 4 0 0 1 7.500 2.300C19.500 15.800 12 20 12 20z",
+  Hot: "M12 3c.5 4 5 5.500 5 10.500a5 5 0 0 1-10 0c0-2 .8-3 2-4 .2 1.500.8 2.200 1.700 2.500C10.500 9 10.500 6 12 3z",
+};
+const icon = (name) =>
+  `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[name]}"/></svg>`;
 const whatsapp = (label = "Hubungi admin di WhatsApp") =>
   `<a class="button" target="_blank" rel="noopener" href="https://wa.me/6287814736427?text=${encodeURIComponent("Halo Admin ASN L03P TIME, saya ingin bertanya tentang latihan SKD.")}">${label}</a>`;
-// Split-flap tiles, like a station or stadium board.
-const tiles = (text) =>
-  `<span class="tiles">${[...String(text)].map((c, i) => `<b style="--i:${i}">${c}</b>`).join("")}</span>`;
+// The ring fills up with the share of the maximum score.
+const ring = (text, share, max) =>
+  `<div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/>${share > 0 ? `<circle class="fill" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="${Math.min(100, share * 100)} 200"/>` : ""}</svg><div class="board"><b>${text}</b><span> / ${max}</span></div></div>`;
+const bar = (x) =>
+  `<i class="bar ${x.type}" style="--v:${x.value / x.max};--t:${x.limit / x.max}"></i>`;
+// First day of the SKD in the official schedule.
+const examDay = Date.parse("2027-02-02T00:00:00+07:00");
+function countdown() {
+  const days = Math.ceil((examDay - Date.now()) / 86400000);
+  return `<p class="tag">ASN 2027${days > 0 ? ` · ${days} hari menuju SKD` : ""}</p>`;
+}
 // Full simulations taken on this device or account.
 const attempts = () =>
   [...readList(key()), ...(me.history || [])].filter(
@@ -209,13 +227,11 @@ const attempts = () =>
 function homeScore() {
   const best = attempts().sort((a, b) => total(b.result) - total(a.result))[0];
   if (!best)
-    return `<p class="lead">Berapa skor SKD Anda?</p>
-    <div class="board">${tiles("???")}<span> / 550</span></div>
-    <p>Kerjakan 110 soal dalam 100 menit. Skor dan pembahasan tersedia segera setelah ujian selesai.</p>`;
+    return `${countdown()}<div><h1>Berapa skor SKD Anda?</h1>
+    <p>Kerjakan 110 soal dalam 100 menit. Skor dan pembahasan tersedia segera setelah ujian selesai.</p></div>
+    ${ring("???", 0, 550)}`;
   const scores = sections(best.result);
-  return `<p class="lead">Skor SKD tertinggi Anda</p>
-    <div class="board">${tiles(total(best.result))}<span> / 550</span></div>
-    <p class="split">${scores.map((x) => `<span>${x.type} <b>${x.value}</b></span>`).join("")}</p>
+  return `${countdown()}<div><h1>Skor SKD tertinggi Anda</h1>
     <p>${
       passed(scores)
         ? "Ketiga nilai Anda telah memenuhi ambang batas."
@@ -223,41 +239,65 @@ function homeScore() {
             .filter((x) => x.value < x.limit)
             .map((x) => `${x.type} kurang ${x.limit - x.value} poin`)
             .join(", ") + " untuk mencapai ambang batas."
-    }</p>`;
+    }</p></div>
+    ${ring(total(best.result), total(best.result) / 550, 550)}
+    <div class="split">${scores.map((x) => `<span>${x.type} <b>${x.value}</b></span>`).join("")}</div>`;
 }
+const tile = (name, title, note, call) =>
+  `<button class="tile ${name}" onclick="${call}">${icon(name)}<b>${title}</b><small>${note}</small></button>`;
+// Separate pages that search engines can list. They are written by scripts/halaman.mjs.
+const guides = [
+  ["latihan-twk.html", "Contoh soal TWK", "Soal, kunci, dan pembahasan"],
+  ["latihan-tiu.html", "Contoh soal TIU", "Verbal, numerik, dan figural"],
+  ["latihan-tkp.html", "Contoh soal TKP", "Bobot nilai 1 sampai 5"],
+  ["ambang-batas-skd-2027.html", "Ambang batas SKD", "TWK 65, TIU 80, TKP 166"],
+  ["jadwal-skd-2027.html", "Jadwal SKD 2027", "2 sampai 21 Februari 2027"],
+];
 function home() {
-  main.innerHTML = `<section class="hero">${pencils}
-    <h1>ASN<br>2027</h1>
-    ${homeScore()}
+  main.innerHTML = `<section class="hero">${homeScore()}
     <div class="actions">${btn("Mulai simulasi gratis", "fullExam()", "go")}${btn("Latihan cepat 9 menit", "start()", "secondary")}</div>
     </section>
+    <section class="band"><h2>Latihan singkat</h2>
+    <div class="tiles">${types.map((t, i) => tile(t, t, names[i].replace("Tes ", ""), `start('${t}')`)).join("")}${tile("Hot", "Soal Hot", "Contoh soal langganan", "go('Langganan')")}</div></section>
     <section class="band"><h2>Pilih latihan</h2>
     <div class="choose">
-    <div class="sky" data-count="5"><h3>Gratis</h3><b class="num">Rp0</b>
+    <div class="free"><h3>${icon("Gratis")}Gratis</h3><b class="num">Rp0</b>
     <ul><li>5 paket lengkap, 550 soal</li><li>Tanpa akun dan tanpa pembayaran</li><li>Dilengkapi nilai dan pembahasan</li></ul>
     ${btn("Buka latihan gratis", "go('Gratis')", "primary")}</div>
-    <div class="paid" data-count="15"><h3>Langganan</h3><b class="num">${money(price)}</b>
+    <div class="paid"><h3>${icon("Langganan")}Langganan</h3><b class="num">${money(price)}</b>
     <ul><li>15 paket lengkap, 1.650 soal</li><li>Satu harga untuk semua paket</li><li>Akses melalui akun Gmail pembeli</li></ul>
-    ${btn("Lihat langganan", "go('Langganan')")}</div>
+    ${btn("Lihat langganan", "go('Langganan')", "gold")}</div>
     </div></section>
     <section class="band guide"><h2>Petunjuk</h2>
     <ol class="rows">
     <li><b class="num">1</b><div><h3>Kerjakan paket gratis</h3><p>Tersedia 5 paket lengkap di halaman Gratis, tanpa akun dan tanpa pembayaran.</p></div></li>
     <li><b class="num">2</b><div><h3>Pelajari contoh Soal Hot</h3><p>Setiap paket langganan menyediakan 5 soal contoh yang dapat dikerjakan tanpa biaya.</p></div></li>
     <li><b class="num">3</b><div><h3>Berlangganan untuk akses penuh</h3><p>${practiceOnly ? `Biaya langganan ${money(price)} untuk 15 paket. Pembelian belum dibuka.` : `Lakukan pembayaran ${money(price)} melalui QRIS. Setelah pembayaran diverifikasi admin, 15 paket dapat diakses melalui akun Gmail Anda.`}</p></div></li>
-    </ol></section>`;
+    </ol></section>
+    <section class="band"><h2>Panduan SKD 2027</h2>
+    <div class="links">${guides.map(([file, name, note]) => `<a href="${file}"><b>${name}</b><small>${note}</small></a>`).join("")}</div>
+    <small>ASN L03P TIME adalah latihan mandiri, bukan situs resmi BKN atau pemerintah.</small></section>`;
 }
 // The subscription covers every paid pack. The server's own price replaces this once it is known.
 let price = 40000;
+// Best score so far for one free pack on this device.
+function packBest(n) {
+  const list = attempts()
+    .filter((x) => x.title.startsWith(`Paket gratis ${n} `))
+    .map((x) => total(x.result));
+  return list.length
+    ? `<small class="done">Skor terbaik ${Math.max(...list)}</small>`
+    : "";
+}
 function freePage() {
   const more = (me.packs || []).filter((x) => x.free);
-  main.innerHTML = `<section class="band sky"><h2>Gratis</h2>
+  main.innerHTML = `<section class="top"><h1>Gratis</h1>
     <p>Seluruh latihan di halaman ini dapat dikerjakan tanpa akun dan tanpa pembayaran.</p></section>
     <section class="band"><h2>5 paket lengkap</h2>
-    <ol class="rows">${[1, 2, 3, 4, 5].map((n) => `<li><b class="num">${n}</b><div><h3>Paket gratis ${n}</h3><small>110 soal, 100 menit</small></div>${taskBtn("Mulai paket " + n, `await freePack(${n})`, "primary")}</li>`).join("")}</ol>
+    <ol class="rows">${[1, 2, 3, 4, 5].map((n) => `<li><b class="num">${n}</b><div><h3>Paket gratis ${n}</h3><small>110 soal, 100 menit</small>${packBest(n)}</div>${taskBtn("Mulai paket " + n, `await freePack(${n})`, "primary")}</li>`).join("")}</ol>
     ${more.length ? `<h2 class="next">Paket gratis lainnya</h2>${packRows(more)}` : ""}</section>
-    <section class="band sky"><h2>Latihan per materi</h2>
-    <div class="subjects">${types.map((t, i) => `<div><b class="num">${t}</b><h3>${names[i]}</h3><small>3 soal, 3 menit</small>${btn("Mulai latihan", `start('${t}')`)}</div>`).join("")}</div>
+    <section class="band"><h2>Latihan per materi</h2>
+    <div class="subjects">${types.map((t, i) => `<div class="${t}">${icon(t)}<div><h3>${t}</h3><small>${names[i]}<br>3 soal, 3 menit</small></div>${btn("Mulai latihan", `start('${t}')`)}</div>`).join("")}</div>
     <small>Soal disusun untuk latihan mandiri dan bukan soal resmi BKN. Hasil latihan gratis tersimpan di browser ini.</small></section>`;
 }
 const packRows = (packs) =>
@@ -281,11 +321,11 @@ function subscribePage(offer) {
         : pending
           ? "Pembayaran Anda sedang diverifikasi admin. Akses akan terbuka otomatis setelah pembayaran disetujui."
           : "Akun ini belum memiliki langganan aktif.";
-  main.innerHTML = `<section class="band paid"><h2>Langganan</h2>
+  main.innerHTML = `<section class="top paid"><h1>${icon("Langganan")}Langganan</h1>
     <b class="num">${money(price)}</b>
     <p>Satu harga untuk 15 paket lengkap, 1.650 soal${offer ? `. Berlaku sampai SKD selesai, ${day(offer.until)}` : ""}.</p>
     <p class="status">${me.user || practiceOnly ? status : "Silakan masuk untuk berlangganan atau mengakses paket yang telah Anda beli. Akses berlaku pada akun Gmail yang digunakan saat pembelian."}</p>
-    ${me.user || practiceOnly ? "" : btn("Masuk dengan Google", "go('Akun')")}</section>
+    ${me.user || practiceOnly ? "" : btn("Masuk dengan Google", "go('Akun')", "gold")}${me.admin ? btn("Buka halaman admin", "go('Admin')", "gold") : me.premium ? btn("Buka komunitas", "go('Komunitas')", "gold") : ""}</section>
     ${open ? `<section class="band"><h2>Paket Anda</h2>${paid.length ? packRows(paid) : "<p>Belum ada paket yang diterbitkan.</p>"}</section>` : ""}
     ${
       me.user && !me.admin
@@ -337,7 +377,7 @@ async function freePack(n) {
 const hotCount = 15;
 let hotSets, hot;
 function hotHome() {
-  return `<section class="band hot"><h2>Soal Hot</h2>
+  return `<section class="band hot"><h2>${icon("Hot")}Soal Hot</h2>
     <p>Lima soal pilihan dari setiap paket langganan, meliputi pola gambar, penalaran logis, hitungan, dan studi kasus integritas. Pembahasan ditampilkan setelah Anda menjawab.</p>
     <div class="hot-list">${Array.from({ length: hotCount }, (_, i) => taskBtn(`Paket ${i + 1}`, `await openHot(${i + 1})`).replace(/(\d+)<\/button>/, "<b>$1</b></button>")).join("")}</div>
     <small>Soal disusun untuk latihan mandiri dan bukan soal resmi BKN.</small></section>`;
@@ -363,7 +403,7 @@ function drawHot(picked) {
     best = x.points.indexOf(5),
     done = picked !== undefined;
   main.innerHTML = `<article class="question">
-    <div class="row"><span class="chip">Soal Hot · Paket ${n}</span><small>Soal ${i + 1} dari ${items.length}</small></div>
+    <div class="row"><span class="chip Hot">Soal Hot · Paket ${n}</span><small>Soal ${i + 1} dari ${items.length}</small></div>
     <h2>${rich(x.q)}</h2>
     ${x.options.map((o, j) => `<button class="choice ${done ? (j === best ? "right" : j === picked ? "wrong" : "") : ""}" ${done ? "disabled" : ""} onclick="answerHot(${j})"><b>${"ABCDE"[j]}</b>${rich(o)}</button>`).join("")}
     ${done ? `<div id="hot-answer" role="status"><h3>${picked === best ? "✓ Jawaban benar" : `✗ Jawaban belum tepat. Jawaban terbaik adalah ${"ABCDE"[best]}.`}</h3><p>${esc(x.why)}</p></div>` : ""}
@@ -380,7 +420,7 @@ function nextHot() {
   if (++hot.i < hot.items.length) return drawHot();
   const { n, right, items } = hot;
   main.innerHTML = card(
-    `<small>SOAL HOT · PAKET ${n}</small><h1>${right} dari ${items.length} benar</h1>
+    `<small>Soal Hot, Paket ${n}</small><h1>${right} dari ${items.length} benar</h1>
     <p>Anda telah mengerjakan ${items.length} dari 110 soal pada Paket SKD ${n}. ${practiceOnly ? "Paket lengkap belum dibuka. Silakan lanjutkan latihan dengan paket gratis." : "Berlangganan untuk mengakses seluruh soal dan pembahasannya."}</p>
     <div class="actions">${n < hotCount ? taskBtn(`Lanjut ke Soal Hot Paket ${n + 1}`, `await openHot(${n + 1})`, "primary") : ""}${practiceOnly ? btn("Kerjakan paket gratis", "go('Gratis')") : btn("Lihat langganan", "go('Langganan')")}</div>`,
   );
@@ -457,7 +497,7 @@ function draw(i = exam.i) {
     done = answers.filter(Number.isInteger).length;
   main.innerHTML = `<div class="exam-layout">
     <article class="question">
-    <div class="row"><span class="chip">${x.type} · Soal ${i + 1} dari ${items.length}</span><span id="clock"></span></div>
+    <div class="row"><span class="chip ${x.type}">${x.type} · Soal ${i + 1} dari ${items.length}</span><span id="clock"></span></div>
     <progress max="${items.length}" value="${done}" aria-label="Soal terjawab"></progress>
     <h2>${rich(x.q)}</h2>
     ${x.options.map((o, j) => `<button class="choice ${answers[i] === j ? "picked" : ""}" aria-pressed="${answers[i] === j}" onclick="chooseAnswer(${j})"><b>${"ABCDE"[j]}</b>${rich(o)}</button>`).join("")}
@@ -558,17 +598,6 @@ const sections = (result) =>
       limit: result.length === 110 ? thresholds[type] : 0,
     }));
 const passed = (scores) => scores.every((x) => x.value >= x.limit);
-const pencilColors = {
-  TWK: ["#fff", "#e9f1f7", "#bccddb"],
-  TIU: ["#c9e6f8", "#8fc7ea", "#5a9ccb"],
-  TKP: ["#39424f", "#141a24", "#05080f"],
-};
-// The pencil tip marks the score. The dashed line marks the passing grade.
-const gaugeY = (share) => Math.round(130 + 450 * share);
-const gauge = ({ type, value, max, limit }) =>
-  `<svg viewBox="0 0 200 600" aria-hidden="true"><path stroke="#ffffff40" stroke-width="2" d="M4 1h192M4 580h192"/>
-  <g class="drop">${pencil(57, gaugeY(value / max), pencilColors[type], "none", "")}</g>
-  ${limit ? `<path stroke="#fff" stroke-width="4" stroke-dasharray="12 9" d="M4 ${gaugeY(limit / max)}h192"/>` : ""}</svg>`;
 let shown;
 function scoreBoard({ title, result, time }) {
   const scores = sections(result),
@@ -581,83 +610,79 @@ function scoreBoard({ title, result, time }) {
           .map((x) => total(x.result))
       : [],
     best = Math.max(...earlier);
-  return `<section class="band score">
-    <div class="score-head"><div><p class="lead">Skor SKD Anda</p>
-    <h1 class="board">${tiles(sum)}<span> / ${result.length * 5}</span></h1>
-    <p>${esc(title)}</p>
-    ${full ? `<p class="status">${!earlier.length ? "Skor pertama Anda telah tercatat." : sum > best ? `Skor tertinggi baru, naik ${sum - best} poin dari ${best}.` : `Skor tertinggi Anda ${best}.`}</p>` : ""}</div>
-    ${full ? `<p class="stamp ${ok ? "" : "not"}">${ok ? "Memenuhi" : "Belum memenuhi"}<br>nilai ambang batas</p>` : ""}</div>
-    <div class="gauges">${scores.map((x) => `<div>${gauge(x)}<h2>${x.type}</h2><b class="num">${x.value}</b><small>dari ${x.max}</small>${full ? `<p>${x.value >= x.limit ? "✓ Memenuhi" : `Kurang ${x.limit - x.value} poin`}</p><small>minimal ${x.limit}</small>` : ""}</div>`).join("")}</div>
-    ${
-      full
-        ? `<div class="actions">${taskBtn("Bagikan skor", "await shareScore()", "go")}${btn("Kerjakan paket lain", "go('Gratis')", "secondary")}</div>
-    <small>Garis putus-putus adalah ambang batas kebutuhan umum menurut KepmenPANRB 674/2026. Ketiga nilai harus terpenuhi. Skor ini merupakan hasil latihan, bukan nilai resmi.</small>`
-        : ""
-    }</section>`;
+  return `<section class="hero score"><div>
+    <p class="tag">${esc(title)}</p><h1>Skor SKD Anda</h1>
+    ${full ? `<p class="status">${!earlier.length ? "Skor pertama Anda telah tercatat." : sum > best ? `Skor tertinggi baru, naik ${sum - best} poin dari ${best}.` : `Skor tertinggi Anda ${best}.`}</p><p class="stamp ${ok ? "" : "not"}">${ok ? "✓ Memenuhi" : "Belum memenuhi"} nilai ambang batas</p>` : ""}</div>
+    ${ring(sum, sum / (result.length * 5), result.length * 5)}
+    ${full ? `<div class="actions">${taskBtn("Bagikan skor", "await shareScore()", "go")}${btn("Kerjakan paket lain", "go('Gratis')", "secondary")}</div>` : ""}</section>
+    <section class="band"><h2>Nilai per materi</h2><div class="gauges">${scores.map((x) => `<div class="${x.type}">${icon(x.type)}<h3>${x.type}</h3><p><b class="num">${x.value}</b> dari ${x.max}</p>${bar(x)}${full ? `<p class="${x.value >= x.limit ? "ok" : "low"}">${x.value >= x.limit ? "✓ Memenuhi" : `Kurang ${x.limit - x.value} poin`}</p><small>minimal ${x.limit}</small>` : ""}</div>`).join("")}</div>
+    ${full ? "<small>Garis tegak pada batang adalah ambang batas kebutuhan umum menurut KepmenPANRB 674/2026. Ketiga nilai harus terpenuhi. Skor ini merupakan hasil latihan, bukan nilai resmi.</small>" : ""}</section>`;
 }
 // Draws the score as a portrait picture that can be posted or saved.
 async function scoreImage({ result }) {
   const scores = sections(result),
+    sum = total(result),
     canvas = document.createElement("canvas"),
     c = canvas.getContext("2d");
   canvas.width = 1080;
   canvas.height = 1350;
-  const display = (n) => `400 ${n}px "Dela Gothic One", sans-serif`,
-    body = (n) => `700 ${n}px "Zen Kaku Gothic New", sans-serif`,
-    write = (text, x, y, font, color = "#fff", align = "left") => {
-      c.font = font;
+  const font = (size, weight = 800) =>
+      `${weight} ${size}px "Plus Jakarta Sans", sans-serif`,
+    write = (text, x, y, size, color, align = "left", weight) => {
+      c.font = font(size, weight);
       c.fillStyle = color;
       c.textAlign = align;
       c.fillText(text, x, y);
+    },
+    box = (x, y, w, h, radius, color) => {
+      c.fillStyle = color;
+      c.beginPath();
+      c.roundRect(x, y, w, h, radius);
+      c.fill();
+    },
+    arc = (share, color) => {
+      c.beginPath();
+      c.arc(540, 480, 226, -Math.PI / 2, -Math.PI / 2 + share * 2 * Math.PI);
+      c.lineWidth = 46;
+      c.lineCap = "round";
+      c.strokeStyle = color;
+      c.stroke();
     };
-  await Promise.all([
-    document.fonts.load(display(40)),
-    document.fonts.load(body(40)),
-  ]).catch(() => {});
-  c.fillStyle = "#0a1e42";
-  c.fillRect(0, 0, 1080, 1350);
-  c.fillStyle = "#ffffff14";
-  for (let x = 0; x < 1080; x += 54) c.fillRect(x, 0, 2, 1350);
-  const art = new Image();
-  art.src =
-    "data:image/svg+xml," +
-    encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="600" viewBox="0 0 1080 600">${scores.map((x, i) => `<g transform="translate(${72 + i * 312})">${pencil(110, gaugeY(x.value / x.max), pencilColors[x.type], "none", "")}<path stroke="#fff" stroke-width="4" stroke-dasharray="12 9" d="M50 ${gaugeY(x.limit / x.max)}h212"/></g>`).join("")}</svg>`,
-    );
-  await art.decode();
-  c.drawImage(art, 0, 0);
+  await document.fonts.load(font(40)).catch(() => {});
+  box(0, 0, 1080, 1350, 0, "#1d63ed");
+  write("Skor SKD Saya", 540, 150, 64, "#fff", "center");
+  arc(1, "#ffffff38");
+  if (sum) arc(sum / 550, "#ffc53d");
+  write(sum, 540, 520, 168, "#fff", "center");
+  write("dari 550", 540, 586, 42, "#dbe7ff", "center", 600);
+  box(60, 790, 960, 350, 48, "#fff");
+  const colors = { TWK: "#e2492f", TIU: "#1d63ed", TKP: "#0c8457" };
   scores.forEach((x, i) => {
-    const middle = 72 + i * 312 + 153;
-    write(x.type, middle, 660, body(38), "#a9d6f2", "center");
-    write(x.value, middle, 740, display(76), "#fff", "center");
+    const y = 868 + i * 100;
+    write(x.type, 110, y + 14, 40, colors[x.type]);
+    box(250, y - 16, 520, 32, 16, "#e9eff9");
+    box(
+      250,
+      y - 16,
+      Math.max(32, (520 * x.value) / x.max),
+      32,
+      16,
+      x.value ? colors[x.type] : "#e9eff9",
+    );
+    box(248 + (520 * x.limit) / x.max, y - 26, 5, 52, 2, "#14213d");
+    write(x.value, 970, y + 18, 52, "#14213d", "right");
   });
-  write("Skor SKD Saya", 72, 868, body(50));
-  [...String(total(result))].forEach((digit, i) => {
-    const x = 72 + i * 196;
-    c.fillStyle = "#fff";
-    c.fillRect(x, 900, 184, 232);
-    write(digit, x + 92, 1078, display(176), "#05080f", "center");
-    c.fillStyle = "#0a1e42";
-    c.fillRect(x, 1014, 184, 4);
-  });
-  write(
-    "dari 550",
-    72 + String(total(result)).length * 196 + 16,
-    1128,
-    body(46),
-  );
-  c.fillStyle = "#05080f";
-  c.fillRect(0, 1190, 1080, 160);
-  write("ASN 2027", 72, 1290, display(54));
-  write("asnlo3p.my.id", 1008, 1266, body(36), "#fff", "right");
+  write("ASN L03P TIME", 60, 1240, 44, "#fff");
   write(
     "Hasil latihan, bukan nilai resmi",
-    1008,
-    1312,
-    body(26),
-    "#aab6c4",
-    "right",
+    60,
+    1290,
+    28,
+    "#dbe7ff",
+    "left",
+    500,
   );
+  write("asnlo3p.my.id", 1020, 1240, 38, "#fff", "right", 700);
   return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
 }
 async function shareScore() {
@@ -693,7 +718,7 @@ function review(entry) {
     result
       .map((x, i) =>
         card(
-          `<small>${esc(x.type)}</small><br><b>${i + 1}. ${rich(x.q)}</b><p>Jawaban Anda · ${rich(x.options[x.answer] || "Tidak dijawab")} (+${x.value})</p><b>Jawaban terbaik · ${rich(x.options[x.points.indexOf(5)])}</b><p>${esc(x.why)}</p>`,
+          `<div class="row"><span class="chip ${esc(x.type)}">${esc(x.type)} · ${i + 1}</span><b class="${x.value === 5 ? "ok" : "low"}">+${x.value}</b></div><h3>${rich(x.q)}</h3><p>Jawaban Anda · ${rich(x.options[x.answer] || "Tidak dijawab")}</p><p class="best">Jawaban terbaik · ${rich(x.options[x.points.indexOf(5)])}</p><p>${esc(x.why)}</p>`,
         ),
       )
       .join("") +
@@ -755,7 +780,7 @@ async function signIn(current) {
     use_fedcm_for_prompt: true,
   });
   id.renderButton($("google"), {
-    theme: "filled_black",
+    theme: "filled_blue",
     size: "large",
     text: "continue_with",
     locale: "id",
@@ -842,7 +867,7 @@ async function show(p, current) {
       ...(me.history || []).filter((x) => x.result),
     ].sort((a, b) => b.time - a.time);
     main.innerHTML =
-      "<h2>Riwayat ujian</h2><p>Hasil latihan gratis tersimpan di browser ini.</p>" +
+      '<section class="top"><h1>Riwayat ujian</h1><p>Hasil latihan gratis tersimpan di browser ini.</p></section>' +
       (historyList.length
         ? `<ol class="rows history">${historyList
             .map(
@@ -850,10 +875,7 @@ async function show(p, current) {
                 `<li><b class="num">${total(x.result)}/${x.result.length * 5}</b><div><h3>${esc(x.title)}</h3><small>${date(x.time)}</small><p>${sections(
                   x.result,
                 )
-                  .map(
-                    (y) =>
-                      `<span>${y.type} ${y.value}<i style="--v:${y.value / y.max};--t:${y.limit / y.max}"></i></span>`,
-                  )
+                  .map((y) => `<span>${y.type} ${y.value}${bar(y)}</span>`)
                   .join(
                     "",
                   )}</p></div>${btn("Pembahasan", "review(historyList[" + i + "])")}</li>`,
@@ -879,10 +901,11 @@ async function show(p, current) {
   if (p === "Bantuan") {
     main.innerHTML =
       card(
-        '<h2>Bantuan</h2><input id="ask" placeholder="Ketik topik: ujian, akses, pembayaran, atau akun" oninput="quick()"><p id="reply"></p>' +
+        '<h2>Bantuan</h2><input id="ask" placeholder="Ketik topik: ujian, akses, pembayaran, atau akun" oninput="quick()"><p id="reply"></p><div class="actions">' +
           ["Akses paket", "Pembayaran", "Ujian", "Akun"]
             .map((t) => btn(t, `$('ask').value='${t}';quick()`))
-            .join(" "),
+            .join(" ") +
+          "</div>",
       ) +
       card(
         btn(
@@ -899,8 +922,11 @@ async function show(p, current) {
   if (!me.user) return signIn(current);
   if (p === "Akun") {
     main.innerHTML = card(
-      `<h2>${esc(me.user)}</h2><p>${esc(me.email)}</p>` +
-        taskBtn("Keluar", "await logout()"),
+      `<h2>${esc(me.user)}</h2><p>${esc(me.email)}</p><div class="actions">` +
+        (me.admin ? btn("Buka halaman admin", "go('Admin')", "primary") : "") +
+        (me.premium ? btn("Buka komunitas", "go('Komunitas')") : "") +
+        taskBtn("Keluar", "await logout()") +
+        "</div>",
     );
     return;
   }
@@ -1182,5 +1208,8 @@ if (exam && (!practiceOnly || !exam.id)) {
   sync();
 } else {
   exam = null;
-  go("Beranda");
+  go(
+    { "#gratis": "Gratis", "#langganan": "Langganan" }[location.hash] ||
+      "Beranda",
+  );
 }

@@ -22,19 +22,28 @@ test("Memilih hanya satu proyek ASN dan menolak target yang meragukan", () => {
     assert.throws(() => chooseProject(list));
   }
 });
-test("Paket Spark berisi dua belas aset publik, tanpa konfigurasi server", () => {
+test("Paket Spark hanya berisi aset publik, tanpa konfigurasi server", () => {
   assert.deepEqual(readdirSync(join(folder, "public")).sort(), [
+    "ambang-batas-skd-2027.html",
     "app.js",
     "bank.js",
     "figur.js",
     "fonts.css",
     "hot.json",
+    "ikon.svg",
     "index.html",
+    "jadwal-skd-2027.html",
+    "latihan-tiu.html",
+    "latihan-tkp.html",
+    "latihan-twk.html",
     "paket-2.json",
     "paket-3.json",
     "paket-4.json",
     "paket-5.json",
+    "pratinjau.png",
+    "robots.txt",
     "simulation.js",
+    "sitemap.xml",
     "style.css",
   ]);
   assert.match(read("index.html"), /data-asn-practice/);
@@ -90,7 +99,7 @@ test("Simulasi rilis hanya Hosting dan pemeriksaan isi situs", async () => {
     if (!calls.includes("deploy")) return new Response("", { status: 404 });
     const file = new URL(target).pathname.slice(1) || "index.html";
     files.push(file);
-    return new Response(read(file));
+    return new Response(readFileSync(join(folder, "public", file)));
   });
   assert.equal(result, url);
   assert.deepEqual(files.sort(), readdirSync(join(folder, "public")).sort());

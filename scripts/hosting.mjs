@@ -20,6 +20,15 @@ const assets = [
   "paket-4.json",
   "paket-5.json",
   "hot.json",
+  "ambang-batas-skd-2027.html",
+  "ikon.svg",
+  "jadwal-skd-2027.html",
+  "latihan-tiu.html",
+  "latihan-tkp.html",
+  "latihan-twk.html",
+  "pratinjau.png",
+  "robots.txt",
+  "sitemap.xml",
 ];
 export const projectId = "asn-l03p-time";
 
@@ -51,9 +60,9 @@ export function stage() {
   };
   mkdirSync(join(folder, "public"));
   for (const name of assets) {
-    let contents = readFileSync(join(root, "public", name), "utf8");
+    let contents = readFileSync(join(root, "public", name));
     if (name === "index.html") {
-      contents = contents.replace('<html lang="id">', marker);
+      contents = contents.toString().replace('<html lang="id">', marker);
       if (!contents.includes(marker))
         throw Error("Gagal mengaktifkan mode latihan.");
     }
@@ -131,8 +140,9 @@ export async function publish(folder, run = cli, get = fetch) {
         const r = await request(name === "index.html" ? "" : name);
         return (
           r.ok &&
-          (await r.text()) ===
-            readFileSync(join(folder, "public", name), "utf8")
+          Buffer.from(await r.arrayBuffer()).equals(
+            readFileSync(join(folder, "public", name)),
+          )
         );
       }),
     );

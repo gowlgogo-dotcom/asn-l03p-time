@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://asnlo3p.my.id/sitemap.xml
