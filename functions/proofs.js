@@ -48,7 +48,7 @@ async function decodeImage(data) {
 async function storeProof(ref, order, data) {
   const image = await decodeImage(data).catch(() => {
     throw Object.assign(
-      Error("Unggah bukti JPG/PNG yang valid, maksimal 600 KB."),
+      Error("Unggah bukti pembayaran berformat JPG atau PNG, maksimal 600 KB."),
       { public: true },
     );
   });
@@ -69,9 +69,9 @@ async function storeProof(ref, order, data) {
         throw Object.assign(Error(message), { public: true });
       };
       if (mine.docs.some((d) => d.data().status === "Menunggu"))
-        reject("Transaksi sebelumnya masih menunggu pemeriksaan admin.");
+        reject("Transaksi sebelumnya masih menunggu verifikasi admin.");
       if (same.docs.some((d) => d.data().status !== "Ditolak"))
-        reject("Bukti transfer ini sudah pernah digunakan.");
+        reject("Bukti transfer ini telah digunakan sebelumnya.");
       t.create(ref, { ...order, proofHash, proofStorage: true });
     });
   } catch (err) {

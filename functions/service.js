@@ -6,7 +6,7 @@ const digest = (value) => createHash("sha256").update(value).digest("hex");
 initializeApp();
 const db = getFirestore(),
   env = process.env;
-const check = (ok, msg = "Akses ditolak") => {
+const check = (ok, msg = "Akses ditolak.") => {
   if (!ok) throw Object.assign(new Error(msg), { public: true });
 };
 const read = async (ref) => (await ref.get()).data();
@@ -14,7 +14,7 @@ const list = async (ref) =>
   (await ref.get()).docs.map((d) => ({ ...d.data(), id: d.id }));
 const valid = (s) => typeof s === "string" && /^[\w-]{1,128}$/.test(s);
 async function identity(method, data) {
-  check(env.WEB_KEY, "Firebase belum dikonfigurasi");
+  check(env.WEB_KEY, "Layanan akun belum dikonfigurasi.");
   const root =
     env.FUNCTIONS_EMULATOR === "true" && env.FIREBASE_AUTH_EMULATOR_HOST
       ? "http://" +
@@ -29,7 +29,7 @@ async function identity(method, data) {
       body: JSON.stringify(data),
     },
   );
-  check(r.ok, "Login Google gagal. Coba lagi.");
+  check(r.ok, "Gagal masuk dengan Google. Silakan coba lagi.");
   return r.json();
 }
 async function run(req) {
@@ -50,7 +50,7 @@ async function run(req) {
   if (a === "google") {
     check(
       typeof data === "string" && data.length < 5000,
-      "Login Google gagal. Coba lagi.",
+      "Gagal masuk dengan Google. Silakan coba lagi.",
     );
     // Firebase checks the Google signature, audience and expiry.
     const account = await identity("signInWithIdp", {
@@ -88,7 +88,7 @@ async function run(req) {
       typeof token === "string" &&
       s.tokenHash === digest(token) &&
       s.expires > Date.now(),
-    "Sesi berakhir. Masuk kembali.",
+    "Sesi Anda telah berakhir. Silakan masuk kembali.",
   );
   const admin =
       !!env.ADMIN_EMAIL && s.email === env.ADMIN_EMAIL.trim().toLowerCase(),
@@ -131,7 +131,7 @@ async function run(req) {
         typeof data === "string" &&
         data.length < 850000 &&
         /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(data),
-      "Periksa paket dan bukti JPG/PNG maksimal 600 KB",
+      "Periksa pilihan paket dan bukti pembayaran (JPG atau PNG, maksimal 600 KB).",
     );
     const ref = orders.doc();
     await storeProof(
@@ -170,7 +170,7 @@ async function run(req) {
     const pack = await read(packs.doc(id));
     check(
       pack && (premium || pack.free === true),
-      "Paket ini khusus pelanggan aktif.",
+      "Paket ini hanya tersedia bagi pelanggan aktif.",
     );
     const { title, items } = pack,
       ref = tests.doc(),
@@ -239,7 +239,7 @@ async function run(req) {
     return db.runTransaction(async (t) => {
       const ref = orders.doc(id),
         o = (await t.get(ref)).data();
-      check(o?.status === "Menunggu", "Transaksi ini sudah diproses.");
+      check(o?.status === "Menunggu", "Transaksi ini telah diproses.");
       if (a === "approve") {
         // Access belongs to the Google account that sent the payment.
         const buyer = db.doc("members/" + o.uid),
@@ -276,7 +276,7 @@ async function run(req) {
           x.points.slice().sort().join() ===
             (x.type === "TKP" ? "1,2,3,4,5" : "0,0,0,0,5") &&
           x.points.every(Number.isInteger),
-        "Format soal salah",
+        "Format soal tidak sesuai.",
       );
     }
     await packs.add({

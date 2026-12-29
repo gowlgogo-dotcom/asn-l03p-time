@@ -200,16 +200,16 @@ const attempts = () =>
 function homeScore() {
   const best = attempts().sort((a, b) => total(b.result) - total(a.result))[0];
   if (!best)
-    return `<p class="lead">Berapa skor SKD-mu?</p>
+    return `<p class="lead">Berapa skor SKD Anda?</p>
     <div class="board">${tiles("???")}<span> / 550</span></div>
-    <p>Kerjakan 110 soal dalam 100 menit. Skor TWK, TIU, dan TKP langsung keluar beserta pembahasannya.</p>`;
+    <p>Kerjakan 110 soal dalam 100 menit. Skor dan pembahasan tersedia segera setelah ujian selesai.</p>`;
   const scores = sections(best.result);
-  return `<p class="lead">Skor SKD tertinggimu</p>
+  return `<p class="lead">Skor SKD tertinggi Anda</p>
     <div class="board">${tiles(total(best.result))}<span> / 550</span></div>
     <p class="split">${scores.map((x) => `<span>${x.type} <b>${x.value}</b></span>`).join("")}</p>
     <p>${
       passed(scores)
-        ? "Ketiga nilai sudah melewati ambang batas. Bisa lebih tinggi lagi?"
+        ? "Ketiga nilai Anda telah memenuhi ambang batas."
         : scores
             .filter((x) => x.value < x.limit)
             .map((x) => `${x.type} kurang ${x.limit - x.value} poin`)
@@ -225,17 +225,17 @@ function home() {
     <section class="band"><h2>Pilih latihan</h2>
     <div class="choose">
     <div class="sky" data-count="5"><h3>Gratis</h3><b class="num">Rp0</b>
-    <ul><li>5 paket lengkap, 550 soal</li><li>Langsung mulai, tanpa akun</li><li>Nilai dan pembahasan setelah selesai</li></ul>
+    <ul><li>5 paket lengkap, 550 soal</li><li>Tanpa akun dan tanpa pembayaran</li><li>Dilengkapi nilai dan pembahasan</li></ul>
     ${btn("Buka latihan gratis", "go('Gratis')", "primary")}</div>
     <div class="paid" data-count="15"><h3>Langganan</h3><b class="num">${money(price)}</b>
-    <ul><li>15 paket lengkap, 1.650 soal</li><li>Satu harga untuk semua paket</li><li>Terbuka di akun Gmail yang membeli</li></ul>
+    <ul><li>15 paket lengkap, 1.650 soal</li><li>Satu harga untuk semua paket</li><li>Akses melalui akun Gmail pembeli</li></ul>
     ${btn("Lihat langganan", "go('Langganan')")}</div>
     </div></section>
     <section class="band guide"><h2>Petunjuk</h2>
     <ol class="rows">
-    <li><b class="num">1</b><div><h3>Mulai dari yang gratis</h3><p>Kerjakan 5 paket di halaman Gratis. Tidak perlu login atau membayar.</p></div></li>
-    <li><b class="num">2</b><div><h3>Coba Soal Hot</h3><p>Setiap paket langganan punya 5 soal contoh yang boleh dicoba siapa saja.</p></div></li>
-    <li><b class="num">3</b><div><h3>Berlangganan jika cocok</h3><p>${practiceOnly ? `Harganya ${money(price)} untuk 15 paket. Pembelian belum dibuka.` : `Bayar ${money(price)} lewat QRIS. Setelah admin memeriksa pembayaran, 15 paket terbuka di akun Gmail Anda.`}</p></div></li>
+    <li><b class="num">1</b><div><h3>Kerjakan paket gratis</h3><p>Tersedia 5 paket lengkap di halaman Gratis, tanpa akun dan tanpa pembayaran.</p></div></li>
+    <li><b class="num">2</b><div><h3>Pelajari contoh Soal Hot</h3><p>Setiap paket langganan menyediakan 5 soal contoh yang dapat dikerjakan tanpa biaya.</p></div></li>
+    <li><b class="num">3</b><div><h3>Berlangganan untuk akses penuh</h3><p>${practiceOnly ? `Biaya langganan ${money(price)} untuk 15 paket. Pembelian belum dibuka.` : `Lakukan pembayaran ${money(price)} melalui QRIS. Setelah pembayaran diverifikasi admin, 15 paket dapat diakses melalui akun Gmail Anda.`}</p></div></li>
     </ol></section>`;
 }
 // The subscription covers every paid pack. The server's own price replaces this once it is known.
@@ -243,13 +243,13 @@ let price = 40000;
 function freePage() {
   const more = (me.packs || []).filter((x) => x.free);
   main.innerHTML = `<section class="band sky"><h2>Gratis</h2>
-    <p>Semua latihan di halaman ini bebas dikerjakan, tanpa akun dan tanpa membayar.</p></section>
+    <p>Seluruh latihan di halaman ini dapat dikerjakan tanpa akun dan tanpa pembayaran.</p></section>
     <section class="band"><h2>5 paket lengkap</h2>
-    <ol class="rows">${[1, 2, 3, 4, 5].map((n) => `<li><b class="num">${n}</b><div><h3>Simulasi SKD ${n}</h3><small>110 soal, 100 menit</small></div>${taskBtn("Mulai paket " + n, `await freePack(${n})`, "primary")}</li>`).join("")}</ol>
-    ${more.length ? `<h2 class="next">Paket gratis lain</h2>${packRows(more)}` : ""}</section>
+    <ol class="rows">${[1, 2, 3, 4, 5].map((n) => `<li><b class="num">${n}</b><div><h3>Paket gratis ${n}</h3><small>110 soal, 100 menit</small></div>${taskBtn("Mulai paket " + n, `await freePack(${n})`, "primary")}</li>`).join("")}</ol>
+    ${more.length ? `<h2 class="next">Paket gratis lainnya</h2>${packRows(more)}` : ""}</section>
     <section class="band sky"><h2>Latihan per materi</h2>
     <div class="subjects">${types.map((t, i) => `<div><b class="num">${t}</b><h3>${names[i]}</h3><small>3 soal, 3 menit</small>${btn("Mulai latihan", `start('${t}')`)}</div>`).join("")}</div>
-    <small>Soal latihan mandiri, bukan soal resmi BKN. Hasil latihan gratis tersimpan di browser ini.</small></section>`;
+    <small>Soal disusun untuk latihan mandiri dan bukan soal resmi BKN. Hasil latihan gratis tersimpan di browser ini.</small></section>`;
 }
 const packRows = (packs) =>
   `<ul class="rows packs">${packs
@@ -264,25 +264,25 @@ function subscribePage(offer) {
     paid = (me.packs || []).filter((x) => !x.free),
     pending = me.orders?.some((x) => x.status === "Menunggu");
   const status = me.admin
-    ? "Administrator. Semua paket terbuka."
+    ? "Anda masuk sebagai administrator. Semua paket dapat diakses."
     : me.premium
       ? "Langganan aktif hingga " + date(me.until) + "."
       : practiceOnly
-        ? "Pembelian belum dibuka. Sambil menunggu, coba 5 soal dari setiap paket."
+        ? "Pembelian belum dibuka. Saat ini tersedia 5 soal contoh dari setiap paket."
         : pending
-          ? "Pembayaran sedang diperiksa admin. Halaman ini terbuka sendiri setelah disetujui."
-          : "Paket masih terkunci di akun ini.";
+          ? "Pembayaran Anda sedang diverifikasi admin. Akses akan terbuka otomatis setelah pembayaran disetujui."
+          : "Akun ini belum memiliki langganan aktif.";
   main.innerHTML = `<section class="band paid"><h2>Langganan</h2>
     <b class="num">${money(price)}</b>
     <p>Satu harga untuk 15 paket lengkap, 1.650 soal${offer ? `. Masa aktif ${offer.days} hari` : ""}.</p>
-    <p class="status">${me.user || practiceOnly ? status : "Masuk untuk membeli, atau untuk membuka paket yang sudah Anda beli. Paket terbuka di akun Gmail yang membeli."}</p>
+    <p class="status">${me.user || practiceOnly ? status : "Silakan masuk untuk berlangganan atau mengakses paket yang telah Anda beli. Akses berlaku pada akun Gmail yang digunakan saat pembelian."}</p>
     ${me.user || practiceOnly ? "" : btn("Masuk dengan Google", "go('Akun')")}</section>
-    ${open ? `<section class="band"><h2>Paket Anda</h2>${paid.length ? packRows(paid) : "<p>Belum ada paket terbit.</p>"}</section>` : ""}
+    ${open ? `<section class="band"><h2>Paket Anda</h2>${paid.length ? packRows(paid) : "<p>Belum ada paket yang diterbitkan.</p>"}</section>` : ""}
     ${
       me.user && !me.admin
         ? `<section class="band"><h2>${me.premium ? "Perpanjang" : "Cara membeli"}</h2>${
             offer
-              ? `<p>Pindai QRIS, bayar ${money(offer.price)}, lalu unggah bukti transfer. Paket akan terbuka untuk akun <b>${esc(me.email)}</b>.</p><img alt="QRIS merchant" src="${esc(offer.url)}"><input type="file" id="file" aria-label="Bukti transfer" accept="image/png,image/jpeg">${taskBtn("Kirim bukti", `await pay(${offer.price},${offer.days})`, "primary")}`
+              ? `<p>Pindai QRIS, lakukan pembayaran sebesar ${money(offer.price)}, lalu unggah bukti transfer. Akses akan diberikan kepada akun <b>${esc(me.email)}</b>.</p><img alt="QRIS merchant" src="${esc(offer.url)}"><input type="file" id="file" aria-label="Bukti transfer" accept="image/png,image/jpeg">${taskBtn("Kirim bukti", `await pay(${offer.price},${offer.days})`, "primary")}`
               : "<p>Pembayaran belum dibuka.</p>"
           }${me.orders.length ? '<h2 class="next">Transaksi Anda</h2>' + orders(me.orders, false) : ""}</section>`
         : ""
@@ -310,7 +310,7 @@ async function freePack(n) {
       items = (await r.json()).items.map(shuffled);
     } catch {
       throw offline(
-        "Paket belum bisa dimuat. Periksa koneksi, lalu coba lagi.",
+        "Paket belum dapat dimuat. Periksa koneksi, lalu coba lagi.",
       );
     }
   }
@@ -326,9 +326,9 @@ const hotCount = 15;
 let hotSets, hot;
 function hotHome() {
   return `<section class="band hot"><h2>Soal Hot</h2>
-    <p>Berani coba? Ini 5 soal contoh dari setiap paket langganan: pola gambar, teka-teki logika, hitungan, dan kasus integritas. Pembahasan langsung muncul. Soal lainnya terbuka setelah berlangganan.</p>
+    <p>Lima soal pilihan dari setiap paket langganan, meliputi pola gambar, penalaran logis, hitungan, dan studi kasus integritas. Pembahasan ditampilkan setelah Anda menjawab.</p>
     <div class="hot-list">${Array.from({ length: hotCount }, (_, i) => taskBtn(`Paket ${i + 1}`, `await openHot(${i + 1})`).replace(/(\d+)<\/button>/, "<b>$1</b></button>")).join("")}</div>
-    <small>Soal latihan buatan sendiri, bukan bocoran atau soal resmi ujian.</small></section>`;
+    <small>Soal disusun untuk latihan mandiri dan bukan soal resmi BKN.</small></section>`;
 }
 async function openHot(n) {
   if (!hotSets)
@@ -338,7 +338,7 @@ async function openHot(n) {
       hotSets = await r.json();
     } catch {
       throw offline(
-        "Soal Hot belum bisa dimuat. Periksa koneksi, lalu coba lagi.",
+        "Soal Hot belum dapat dimuat. Periksa koneksi, lalu coba lagi.",
       );
     }
   if (exam || page !== "Langganan") return;
@@ -354,7 +354,7 @@ function drawHot(picked) {
     <div class="row"><span class="chip">Soal Hot · Paket ${n}</span><small>Soal ${i + 1} dari ${items.length}</small></div>
     <h2>${rich(x.q)}</h2>
     ${x.options.map((o, j) => `<button class="choice ${done ? (j === best ? "right" : j === picked ? "wrong" : "") : ""}" ${done ? "disabled" : ""} onclick="answerHot(${j})"><b>${"ABCDE"[j]}</b>${rich(o)}</button>`).join("")}
-    ${done ? `<div id="hot-answer" role="status"><h3>${picked === best ? "✓ Benar!" : `✗ Belum tepat. Jawabannya ${"ABCDE"[best]}.`}</h3><p>${esc(x.why)}</p></div>` : ""}
+    ${done ? `<div id="hot-answer" role="status"><h3>${picked === best ? "✓ Jawaban benar" : `✗ Jawaban belum tepat. Jawaban terbaik adalah ${"ABCDE"[best]}.`}</h3><p>${esc(x.why)}</p></div>` : ""}
     <div class="row exam-actions">${btn("Keluar", "go('Langganan')")}${done ? btn(i < items.length - 1 ? "Berikutnya →" : "Lihat hasil", "nextHot()", "primary") : ""}</div>
     </article>`;
   if (done) $("hot-answer").scrollIntoView({ block: "nearest" });
@@ -369,8 +369,8 @@ function nextHot() {
   const { n, right, items } = hot;
   main.innerHTML = card(
     `<small>SOAL HOT · PAKET ${n}</small><h1>${right} dari ${items.length} benar</h1>
-    <p>Ini baru ${items.length} dari 110 soal di Paket SKD ${n}. ${practiceOnly ? "Paket lengkapnya belum dibuka. Sambil menunggu, kerjakan paket gratis." : "Berlangganan untuk membuka semua soal dan pembahasannya."}</p>
-    <div class="actions">${n < hotCount ? taskBtn(`Coba Soal Hot Paket ${n + 1}`, `await openHot(${n + 1})`, "primary") : ""}${practiceOnly ? btn("Kerjakan paket gratis", "go('Gratis')") : btn("Lihat langganan", "go('Langganan')")}</div>`,
+    <p>Anda telah mengerjakan ${items.length} dari 110 soal pada Paket SKD ${n}. ${practiceOnly ? "Paket lengkap belum dibuka. Silakan lanjutkan latihan dengan paket gratis." : "Berlangganan untuk mengakses seluruh soal dan pembahasannya."}</p>
+    <div class="actions">${n < hotCount ? taskBtn(`Lanjut ke Soal Hot Paket ${n + 1}`, `await openHot(${n + 1})`, "primary") : ""}${practiceOnly ? btn("Kerjakan paket gratis", "go('Gratis')") : btn("Lihat langganan", "go('Langganan')")}</div>`,
   );
   scrollTo(0, 0);
 }
@@ -419,7 +419,7 @@ function sync() {
     if (exam?.id === id && !submitting)
       say(
         e.retry
-          ? "Jawaban ada di perangkat ini. Sinkronisasi gagal, periksa koneksi."
+          ? "Jawaban tersimpan di perangkat ini. Sinkronisasi gagal, periksa koneksi Anda."
           : e.message,
       );
   });
@@ -471,7 +471,7 @@ async function finish(auto) {
   if (
     !auto &&
     !(await ask(
-      `Kumpulkan sekarang? ${left} soal kosong dan ${exam.flags.filter(Boolean).length} ditandai.`,
+      `Kumpulkan jawaban sekarang? ${left} soal belum dijawab dan ${exam.flags.filter(Boolean).length} soal ditandai.`,
       "Kumpulkan",
     ))
   )
@@ -570,16 +570,16 @@ function scoreBoard({ title, result, time }) {
       : [],
     best = Math.max(...earlier);
   return `<section class="band score">
-    <div class="score-head"><div><p class="lead">Skor SKD-mu</p>
+    <div class="score-head"><div><p class="lead">Skor SKD Anda</p>
     <h1 class="board">${tiles(sum)}<span> / ${result.length * 5}</span></h1>
     <p>${esc(title)}</p>
-    ${full ? `<p class="status">${!earlier.length ? "Skor pertamamu sudah tercatat." : sum > best ? `Rekor baru! Naik ${sum - best} poin dari ${best}.` : `Skor tertinggimu ${best}.`}</p>` : ""}</div>
+    ${full ? `<p class="status">${!earlier.length ? "Skor pertama Anda telah tercatat." : sum > best ? `Skor tertinggi baru, naik ${sum - best} poin dari ${best}.` : `Skor tertinggi Anda ${best}.`}</p>` : ""}</div>
     ${full ? `<p class="stamp ${ok ? "" : "not"}">${ok ? "Memenuhi" : "Belum memenuhi"}<br>nilai ambang batas</p>` : ""}</div>
-    <div class="gauges">${scores.map((x) => `<div>${gauge(x)}<h2>${x.type}</h2><b class="num">${x.value}</b><small>dari ${x.max}</small>${full ? `<p>${x.value >= x.limit ? "✓ Lewat ambang" : `Kurang ${x.limit - x.value} poin`}</p><small>ambang ${x.limit}</small>` : ""}</div>`).join("")}</div>
+    <div class="gauges">${scores.map((x) => `<div>${gauge(x)}<h2>${x.type}</h2><b class="num">${x.value}</b><small>dari ${x.max}</small>${full ? `<p>${x.value >= x.limit ? "✓ Memenuhi" : `Kurang ${x.limit - x.value} poin`}</p><small>minimal ${x.limit}</small>` : ""}</div>`).join("")}</div>
     ${
       full
-        ? `<div class="actions">${taskBtn("Pamerkan skor", "await shareScore()", "go")}${btn("Coba paket lain", "go('Gratis')", "secondary")}</div>
-    <small>Garis putus-putus adalah ambang batas kebutuhan umum menurut KepmenPANRB 674/2026. Ketiganya harus terpenuhi. Ini skor latihan, bukan nilai resmi.</small>`
+        ? `<div class="actions">${taskBtn("Bagikan skor", "await shareScore()", "go")}${btn("Kerjakan paket lain", "go('Gratis')", "secondary")}</div>
+    <small>Garis putus-putus adalah ambang batas kebutuhan umum menurut KepmenPANRB 674/2026. Ketiga nilai harus terpenuhi. Skor ini merupakan hasil latihan, bukan nilai resmi.</small>`
         : ""
     }</section>`;
 }
@@ -619,7 +619,7 @@ async function scoreImage({ result }) {
     write(x.type, middle, 660, body(38), "#a9d6f2", "center");
     write(x.value, middle, 740, display(76), "#fff", "center");
   });
-  write("Skor SKD-ku", 72, 868, body(50));
+  write("Skor SKD Saya", 72, 868, body(50));
   [...String(total(result))].forEach((digit, i) => {
     const x = 72 + i * 196;
     c.fillStyle = "#fff";
@@ -639,7 +639,7 @@ async function scoreImage({ result }) {
   write("ASN 2027", 72, 1290, display(54));
   write("asnlo3p.my.id", 1008, 1266, body(36), "#fff", "right");
   write(
-    "Skor latihan, bukan nilai resmi",
+    "Hasil latihan, bukan nilai resmi",
     1008,
     1312,
     body(26),
@@ -655,7 +655,7 @@ async function shareScore() {
     box = document.createElement("div"),
     back = document.activeElement;
   box.className = "ask share";
-  box.innerHTML = `<article role="dialog" aria-modal="true" aria-label="Gambar skor"><img alt="Skor SKD-ku ${total(shown.result)} dari 550" src="${url}">
+  box.innerHTML = `<article role="dialog" aria-modal="true" aria-label="Gambar skor"><img alt="Skor SKD Saya ${total(shown.result)} dari 550" src="${url}">
     <div class="actions">${navigator.canShare?.({ files: [file] }) ? '<button class="primary" data-do="share">Bagikan</button>' : ""}<a class="button" download="skor-skd.png" href="${url}">Simpan gambar</a><button data-do="close">Tutup</button></div></article>`;
   const close = () => {
     box.remove();
@@ -667,7 +667,7 @@ async function shareScore() {
     if (action === "close" || e.target === box) close();
     // Closing the phone's share sheet is not an error.
     if (action === "share")
-      navigator.share({ files: [file], text: "Skor SKD-ku" }).catch(() => {});
+      navigator.share({ files: [file], text: "Skor SKD Saya" }).catch(() => {});
   };
   box.onkeydown = (e) => e.key === "Escape" && close();
   document.body.append(box);
@@ -681,7 +681,7 @@ function review(entry) {
     result
       .map((x, i) =>
         card(
-          `<small>${esc(x.type)}</small><br><b>${i + 1}. ${rich(x.q)}</b><p>Jawabanmu · ${rich(x.options[x.answer] || "Kosong")} (+${x.value})</p><b>Jawaban terbaik · ${rich(x.options[x.points.indexOf(5)])}</b><p>${esc(x.why)}</p>`,
+          `<small>${esc(x.type)}</small><br><b>${i + 1}. ${rich(x.q)}</b><p>Jawaban Anda · ${rich(x.options[x.answer] || "Tidak dijawab")} (+${x.value})</p><b>Jawaban terbaik · ${rich(x.options[x.points.indexOf(5)])}</b><p>${esc(x.why)}</p>`,
         ),
       )
       .join("") +
@@ -731,9 +731,9 @@ async function enter(credential) {
 async function signIn(current) {
   const [{ clientId }] = await Promise.all([api("config"), loadGoogle()]);
   if (!current()) return;
-  if (!clientId) throw Error("Login Google belum dikonfigurasi di server.");
+  if (!clientId) throw Error("Layanan masuk dengan Google belum tersedia.");
   main.innerHTML = card(
-    '<h2>Masuk dengan Google</h2><p>Pilih akun Google yang ada di HP ini. Tidak perlu username atau kata sandi.</p><div id="google"></div><p><small>Nama Anda tampil di grup pelanggan. Alamat email hanya terlihat oleh admin. Jika tombol tidak muncul, buka situs ini di Chrome.</small></p>',
+    '<h2>Masuk dengan Google</h2><p>Pilih akun Google yang terhubung dengan perangkat ini. Anda tidak perlu membuat kata sandi.</p><div id="google"></div><p><small>Nama Anda ditampilkan di grup pelanggan. Alamat email hanya terlihat oleh admin. Jika tombol tidak muncul, buka situs ini di Chrome.</small></p>',
   );
   const id = google.accounts.id;
   id.initialize({
@@ -800,7 +800,7 @@ async function go(p) {
   const visit = ++visits,
     slow = setTimeout(() => {
       if (visit === visits && $("loading"))
-        $("loading").textContent = "Koneksi lambat, masih mencoba…";
+        $("loading").textContent = "Koneksi lambat, mohon tunggu…";
     }, 5000);
   try {
     await show(p, () => visit === visits && page === p && !exam);
@@ -830,7 +830,7 @@ async function show(p, current) {
       ...(me.history || []).filter((x) => x.result),
     ].sort((a, b) => b.time - a.time);
     main.innerHTML =
-      "<h2>Riwayat ujian</h2><p>Latihan gratis tersimpan di browser ini.</p>" +
+      "<h2>Riwayat ujian</h2><p>Hasil latihan gratis tersimpan di browser ini.</p>" +
       (historyList.length
         ? `<ol class="rows history">${historyList
             .map(
@@ -852,7 +852,7 @@ async function show(p, current) {
   }
   if (p === "Bantuan" && practiceOnly) {
     main.innerHTML = card(
-      "<h2>Bantuan latihan</h2><p>Gunakan nomor soal untuk berpindah dan memeriksa jawaban. Waktu terus berjalan jika halaman ditutup. Buka kembali di browser yang sama untuk melanjutkan.</p><p>Jawaban TWK dan TIU yang benar bernilai 5. Bobot TKP berkisar dari 1 hingga 5. Soal kosong bernilai 0.</p><p>Browser ini menyimpan 30 hasil terakhir. Buka Riwayat untuk membaca pembahasan.</p>" +
+      "<h2>Bantuan latihan</h2><p>Gunakan nomor soal untuk berpindah soal dan memeriksa jawaban. Waktu ujian tetap berjalan apabila halaman ditutup. Untuk melanjutkan, buka kembali situs di browser yang sama.</p><p>Jawaban TWK dan TIU yang benar bernilai 5. Bobot TKP berkisar dari 1 hingga 5. Soal yang tidak dijawab bernilai 0.</p><p>Browser ini menyimpan 30 hasil terakhir. Pembahasan tersedia di halaman Riwayat.</p>" +
         btn("Buka riwayat", "go('Riwayat')"),
     );
     return;
@@ -867,7 +867,7 @@ async function show(p, current) {
   if (p === "Bantuan") {
     main.innerHTML =
       card(
-        '<h2>Smart Quick Chat</h2><input id="ask" placeholder="Tanyakan tentang ujian, akses, pembayaran, akun…" oninput="quick()"><p id="reply"></p>' +
+        '<h2>Bantuan</h2><input id="ask" placeholder="Ketik topik: ujian, akses, pembayaran, atau akun" oninput="quick()"><p id="reply"></p>' +
           ["Akses paket", "Pembayaran", "Ujian", "Akun"]
             .map((t) => btn(t, `$('ask').value='${t}';quick()`))
             .join(" "),
@@ -965,14 +965,14 @@ function downloadReport() {
 function quick() {
   const q = $("ask").value.toLowerCase();
   $("reply").textContent = /kode|akses|aktiv|paket/.test(q)
-    ? "Paket berlangganan terbuka otomatis di akun Google yang membeli setelah admin memeriksa pembayaran. Tidak ada kode. Akun yang belum membeli bisa memakai paket gratis."
+    ? "Paket langganan terbuka otomatis pada akun Google pembeli setelah pembayaran diverifikasi admin, tanpa kode aktivasi. Akun yang belum berlangganan dapat menggunakan paket gratis."
     : /bayar|qris|bukti/.test(q)
-      ? "Pindai QRIS di Langganan dan unggah bukti JPG atau PNG."
+      ? "Pindai QRIS di halaman Langganan, lalu unggah bukti pembayaran berformat JPG atau PNG."
       : /ujian|skor|waktu/.test(q)
-        ? "Waktu berjalan sejak ujian dimulai. Buka Riwayat untuk melihat pembahasan."
+        ? "Waktu dihitung sejak ujian dimulai. Pembahasan tersedia di halaman Riwayat."
         : /akun|masuk|sandi|google|gmail/.test(q)
-          ? "Masuk cukup dengan akun Google di HP. Login baru mengakhiri sesi di perangkat sebelumnya."
-          : "Pilih topik atau hubungi admin.";
+          ? "Gunakan akun Google Anda untuk masuk. Masuk di perangkat baru akan mengakhiri sesi di perangkat sebelumnya."
+          : "Silakan pilih topik atau hubungi admin.";
 }
 function orders(rows, admin) {
   return rows
@@ -984,7 +984,7 @@ function orders(rows, admin) {
             ? taskBtn("Lihat bukti", `await proof('${x.id}')`) +
               `<div id="p${x.id}"></div>`
             : !admin && x.status === "Menunggu"
-              ? `<p>Paket berlangganan terbuka otomatis di akun ini setelah admin memeriksa pembayaran.</p>`
+              ? `<p>Paket langganan terbuka otomatis pada akun ini setelah pembayaran diverifikasi admin.</p>`
               : " "),
       ),
     )
@@ -1003,10 +1003,14 @@ function waitApproval() {
     me = x;
     if (status === "Aktif") {
       go("Langganan");
-      say("Pembayaran disetujui. Semua paket sudah terbuka.");
+      say(
+        "Pembayaran telah disetujui. Semua paket langganan kini dapat diakses.",
+      );
     } else {
       go("Langganan");
-      say("Pembayaran ditolak. Periksa bukti lalu kirim lagi.");
+      say(
+        "Pembayaran belum dapat disetujui. Periksa bukti pembayaran, lalu kirim kembali.",
+      );
     }
   }, 15000);
 }
@@ -1018,7 +1022,7 @@ async function proof(id) {
       .map((a) =>
         taskBtn(
           a === "approve" ? "Setujui" : "Tolak",
-          `if(await ask('Sudah memeriksa mutasi merchant? ${a === "approve" ? "Paket langsung terbuka untuk akun pembeli." : "Pembeli dapat mengirim bukti lagi."}','${a === "approve" ? "Setujui" : "Tolak"}')){await api('${a}',{id:'${id}'});go('Admin')}`,
+          `if(await ask('Apakah mutasi merchant sudah diperiksa? ${a === "approve" ? "Akses akan langsung diberikan kepada akun pembeli." : "Pembeli dapat mengirim ulang bukti pembayaran."}','${a === "approve" ? "Setujui" : "Tolak"}')){await api('${a}',{id:'${id}'});go('Admin')}`,
         ),
       )
       .join("");
