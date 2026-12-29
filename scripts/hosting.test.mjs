@@ -48,7 +48,18 @@ test("Paket Spark hanya berisi aset publik, tanpa konfigurasi server", () => {
     "simulation.js",
     "sitemap.xml",
     "style.css",
+    "unduh",
+    "unduh.html",
   ]);
+  // Every promo file is linked from its page, and nothing else is in the folder.
+  assert.deepEqual(
+    readdirSync(join(folder, "public/unduh")).sort(),
+    [...read("unduh.html").matchAll(/download="([\w-]+\.(?:png|mp4))"/g)]
+      .map((x) => x[1])
+      .sort(),
+  );
+  assert.match(read("unduh.html"), /noindex/);
+  assert(!/unduh/.test(read("sitemap.xml") + read("index.html")));
   assert.match(read("index.html"), /data-asn-practice/);
   const config = JSON.parse(
     readFileSync(join(folder, "firebase.json"), "utf8"),
@@ -105,7 +116,12 @@ test("Simulasi rilis hanya Hosting dan pemeriksaan isi situs", async () => {
     return new Response(readFileSync(join(folder, "public", file)));
   });
   assert.equal(result, url);
-  assert.deepEqual(files.sort(), readdirSync(join(folder, "public")).sort());
+  assert.deepEqual(
+    files.sort(),
+    readdirSync(join(folder, "public"), { recursive: true })
+      .filter((x) => x !== "unduh")
+      .sort(),
+  );
 });
 test("Pendaftaran web tidak menggandakan aplikasi dan tidak mengubah layanan lain", () => {
   for (const existing of [true, false]) {

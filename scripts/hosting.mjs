@@ -1,5 +1,11 @@
 import { spawnSync } from "node:child_process";
-import { readFileSync, mkdirSync, writeFileSync, mkdtempSync } from "node:fs";
+import {
+  readFileSync,
+  readdirSync,
+  mkdirSync,
+  writeFileSync,
+  mkdtempSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -33,6 +39,11 @@ const assets = [
   "pratinjau.png",
   "robots.txt",
   "sitemap.xml",
+  // Promo material for the owner to save on a phone. Reached by its address only.
+  "unduh.html",
+  ...readdirSync(join(root, "public/unduh"))
+    .filter((name) => /\.(png|mp4)$/.test(name))
+    .map((name) => "unduh/" + name),
 ];
 export const projectId = "asn-l03p-time";
 
@@ -62,7 +73,7 @@ export function stage() {
       ui: { enabled: false },
     },
   };
-  mkdirSync(join(folder, "public"));
+  mkdirSync(join(folder, "public/unduh"), { recursive: true });
   for (const name of assets) {
     let contents = readFileSync(join(root, "public", name));
     if (name === "index.html") {
