@@ -5,6 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const folder = new URL("../public/", import.meta.url);
 export const origin = "https://asnlo3p.my.id/";
+export const channel = "https://whatsapp.com/channel/0029VbA2GytDJ6H588JydS1s";
 const read = (name) => readFileSync(new URL(name, folder), "utf8");
 const esc = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt()};`);
 const rule = "Keputusan Menteri PANRB Nomor 674 Tahun 2026";
@@ -185,6 +186,7 @@ const page = (x) => `<!doctype html>
 <h1>${x.title}</h1>
 ${x.body}
 <section class="cta"><h2>Ukur nilai SKD Anda</h2><p>Tersedia 5 paket simulasi gratis berisi 550 soal, tanpa akun dan tanpa pembayaran.</p><a class="button" href="./#gratis">Kerjakan simulasi gratis</a></section>
+<h2>Saluran WhatsApp</h2><p>Ikuti saluran <a href="${channel}" target="_blank" rel="noopener">SKD ASN LOOP TIME</a> di WhatsApp untuk mendapatkan kabar terbaru.</p>
 <h2>Panduan lainnya</h2><ul>${pages
   .filter((y) => y !== x)
   .map((y) => `<li><a href="${y.file}">${y.title}</a></li>`)

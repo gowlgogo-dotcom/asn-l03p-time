@@ -206,6 +206,9 @@ const icons = {
 };
 const icon = (name) =>
   `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[name]}"/></svg>`;
+// The public channel, separate from the admin's personal number below.
+const channel = () =>
+  `<h2>Saluran WhatsApp</h2><p>Ikuti saluran <b>SKD ASN LOOP TIME</b> untuk mendapatkan kabar terbaru.</p><a class="button primary" target="_blank" rel="noopener" href="https://whatsapp.com/channel/0029VbA2GytDJ6H588JydS1s">Ikuti saluran</a>`;
 const whatsapp = (label = "Hubungi admin di WhatsApp") =>
   `<a class="button" target="_blank" rel="noopener" href="https://wa.me/6287814736427?text=${encodeURIComponent("Halo Admin ASN L03P TIME, saya ingin bertanya tentang latihan SKD.")}">${label}</a>`;
 // The ring fills up with the share of the maximum score.
@@ -276,7 +279,8 @@ function home() {
     </ol></section>
     <section class="band"><h2>Panduan SKD 2027</h2>
     <div class="links">${guides.map(([file, name, note]) => `<a href="${file}"><b>${name}</b><small>${note}</small></a>`).join("")}</div>
-    <small>ASN L03P TIME adalah latihan mandiri, bukan situs resmi BKN atau pemerintah.</small></section>`;
+    <small>ASN L03P TIME adalah latihan mandiri, bukan situs resmi BKN atau pemerintah.</small></section>
+    <section class="band">${card(channel())}</section>`;
 }
 // The subscription covers every paid pack. The server's own price replaces this once it is known.
 let price = 40000;
@@ -886,10 +890,11 @@ async function show(p, current) {
     return;
   }
   if (p === "Bantuan" && practiceOnly) {
-    main.innerHTML = card(
-      "<h2>Bantuan latihan</h2><p>Gunakan nomor soal untuk berpindah soal dan memeriksa jawaban. Waktu ujian tetap berjalan apabila halaman ditutup. Untuk melanjutkan, buka kembali situs di browser yang sama.</p><p>Jawaban TWK dan TIU yang benar bernilai 5. Bobot TKP berkisar dari 1 hingga 5. Soal yang tidak dijawab bernilai 0.</p><p>Browser ini menyimpan 30 hasil terakhir. Pembahasan tersedia di halaman Riwayat.</p>" +
-        `<div class="actions">${btn("Buka riwayat", "go('Riwayat')")}${whatsapp()}</div>`,
-    );
+    main.innerHTML =
+      card(
+        "<h2>Bantuan latihan</h2><p>Gunakan nomor soal untuk berpindah soal dan memeriksa jawaban. Waktu ujian tetap berjalan apabila halaman ditutup. Untuk melanjutkan, buka kembali situs di browser yang sama.</p><p>Jawaban TWK dan TIU yang benar bernilai 5. Bobot TKP berkisar dari 1 hingga 5. Soal yang tidak dijawab bernilai 0.</p><p>Browser ini menyimpan 30 hasil terakhir. Pembahasan tersedia di halaman Riwayat.</p>" +
+          `<div class="actions">${btn("Buka riwayat", "go('Riwayat')")}${whatsapp()}</div>`,
+      ) + card(channel());
     return;
   }
   if (p === "Langganan") {
@@ -917,7 +922,8 @@ async function show(p, current) {
       ) +
       card(
         `<h3>WhatsApp admin</h3><p>0878-1473-6427</p>${whatsapp("Buka WhatsApp")}`,
-      );
+      ) +
+      card(channel());
     return;
   }
   if (!me.user) return signIn(current);

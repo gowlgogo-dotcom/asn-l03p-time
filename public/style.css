@@ -230,12 +230,14 @@ button:disabled {
   opacity: 0.7;
 }
 button.primary,
+a.primary,
 button.submit {
   background-color: var(--blue);
   border-color: var(--blue);
   color: #fff;
 }
 button.primary:hover:not(:disabled),
+a.primary:hover,
 button.submit:hover:not(:disabled) {
   background-color: var(--deep);
 }
