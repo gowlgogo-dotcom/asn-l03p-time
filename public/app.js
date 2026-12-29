@@ -170,7 +170,7 @@ async function api(action, p = {}) {
   return x.result;
 }
 function nav() {
-  $("account").hidden = practiceOnly;
+  $("account").hidden = practiceOnly && !sales;
   $("account").textContent =
     me.user || (!practiceOnly && localStorage.session ? "Akun" : "Masuk");
   $("menu").innerHTML = [
@@ -209,8 +209,10 @@ const icon = (name) =>
 // The public channel, separate from the admin's personal number below.
 const channel = () =>
   `<h2>Saluran WhatsApp</h2><p>Ikuti saluran <b>SKD ASN LOOP TIME</b> agar tidak ketinggalan kabar terbaru.</p><a class="button primary" target="_blank" rel="noopener" href="https://whatsapp.com/channel/0029VbA2GytDJ6H588JydS1s">Ikuti saluran</a>`;
+const adminChat = (text) =>
+  "https://wa.me/6287814736427?text=" + encodeURIComponent(text);
 const whatsapp = (label = "Hubungi admin di WhatsApp") =>
-  `<a class="button" target="_blank" rel="noopener" href="https://wa.me/6287814736427?text=${encodeURIComponent("Halo Admin ASN L03P TIME, saya ingin bertanya tentang latihan SKD.")}">${label}</a>`;
+  `<a class="button" target="_blank" rel="noopener" href="${adminChat("Halo Admin ASN L03P TIME, saya ingin bertanya tentang latihan SKD.")}">${label}</a>`;
 // The ring fills up with the share of the maximum score.
 const ring = (text, share, max) =>
   `<div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/>${share > 0 ? `<circle class="fill" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="${Math.min(100, share * 100)} 200"/>` : ""}</svg><div class="board"><b>${text}</b><span> / ${max}</span></div></div>`;
@@ -275,7 +277,7 @@ function home() {
     <ol class="rows">
     <li><b class="num">1</b><div><h3>Mulai dari paket gratis</h3><p>Kerjakan satu simulasi untuk mengetahui nilai awal TWK, TIU, dan TKP Anda.</p></div></li>
     <li><b class="num">2</b><div><h3>Asah penalaran dengan Soal HOTS</h3><p>Coba 5 soal pilihan dari setiap paket langganan tanpa biaya.</p></div></li>
-    <li><b class="num">3</b><div><h3>Lanjutkan dengan langganan</h3><p>${practiceOnly ? `Dapatkan 15 simulasi lengkap dengan sekali bayar ${money(price)}. Pembelian belum dibuka.` : `Bayar ${money(price)} melalui QRIS. Setelah pembayaran diverifikasi, 15 paket terbuka otomatis di akun Google Anda.`}</p></div></li>
+    <li><b class="num">3</b><div><h3>Lanjutkan dengan langganan</h3><p>${practiceOnly ? `Dapatkan 15 simulasi lengkap dengan sekali bayar ${money(price)}. ${selling() ? "Bayar melalui QRIS, lalu kirim bukti dan alamat Gmail Anda lewat WhatsApp." : "Pembelian belum dibuka."}` : `Bayar ${money(price)} melalui QRIS. Setelah pembayaran diverifikasi, 15 paket terbuka otomatis di akun Google Anda.`}</p></div></li>
     </ol></section>
     <section class="band"><h2>Panduan SKD 2027</h2>
     <div class="links">${guides.map(([file, name, note]) => `<a href="${file}"><b>${name}</b><small>${note}</small></a>`).join("")}</div>
@@ -284,10 +286,10 @@ function home() {
 }
 // The subscription covers every paid pack. The server's own price replaces this once it is known.
 let price = 40000;
-// Best score so far for one free pack on this device.
-function packBest(n) {
+// Best score so far for one pack on this device.
+function packBest(name) {
   const list = attempts()
-    .filter((x) => x.title.startsWith(`Paket gratis ${n} `))
+    .filter((x) => x.title.startsWith(name + " "))
     .map((x) => total(x.result));
   return list.length
     ? `<small class="done">Skor terbaik ${Math.max(...list)}</small>`
@@ -298,7 +300,7 @@ function freePage() {
   main.innerHTML = `<section class="top"><h1>Latihan gratis</h1>
     <p>Lima simulasi lengkap yang disusun menurut kisi-kisi SKD terbaru. Langsung mulai, tanpa akun dan tanpa pembayaran.</p></section>
     <section class="band"><h2>Simulasi lengkap</h2>
-    <ol class="rows">${[1, 2, 3, 4, 5].map((n) => `<li><b class="num">${n}</b><div><h3>Paket gratis ${n}</h3><small>110 soal, 100 menit</small>${packBest(n)}</div>${taskBtn("Mulai paket " + n, `await freePack(${n})`, "primary")}</li>`).join("")}</ol>
+    <ol class="rows">${[1, 2, 3, 4, 5].map((n) => `<li><b class="num">${n}</b><div><h3>Paket gratis ${n}</h3><small>110 soal, 100 menit</small>${packBest("Paket gratis " + n)}</div>${taskBtn("Mulai paket " + n, `await freePack(${n})`, "primary")}</li>`).join("")}</ol>
     ${more.length ? `<h2 class="next">Paket gratis lainnya</h2>${packRows(more)}` : ""}</section>
     <section class="band"><h2>Latihan per materi</h2>
     <div class="subjects">${types.map((t, i) => `<div class="${t}">${icon(t)}<div><h3>${t}</h3><small>${names[i]}<br>3 soal, 3 menit</small></div>${btn("Mulai latihan", `start('${t}')`)}</div>`).join("")}</div>
@@ -426,8 +428,8 @@ function nextHot() {
   const { n, right, items } = hot;
   main.innerHTML = card(
     `<small>Soal HOTS, Paket ${n}</small><h1>${right} dari ${items.length} benar</h1>
-    <p>Anda telah mengerjakan ${items.length} dari 110 soal pada Paket SKD ${n}. ${practiceOnly ? "Paket lengkap belum dibuka. Silakan lanjutkan latihan dengan paket gratis." : "Berlangganan untuk mengakses seluruh soal dan pembahasannya."}</p>
-    <div class="actions">${n < hotCount ? taskBtn(`Lanjut ke Soal HOTS Paket ${n + 1}`, `await openHot(${n + 1})`, "primary") : ""}${practiceOnly ? btn("Kerjakan paket gratis", "go('Gratis')") : btn("Lihat langganan", "go('Langganan')")}</div>`,
+    <p>Anda telah mengerjakan ${items.length} dari 110 soal pada Paket SKD ${n}. ${practiceOnly && !selling() ? "Paket lengkap belum dibuka. Silakan lanjutkan latihan dengan paket gratis." : "Berlangganan untuk mengakses seluruh soal dan pembahasannya."}</p>
+    <div class="actions">${n < hotCount ? taskBtn(`Lanjut ke Soal HOTS Paket ${n + 1}`, `await openHot(${n + 1})`, "primary") : ""}${practiceOnly && !selling() ? btn("Kerjakan paket gratis", "go('Gratis')") : btn("Lihat langganan", "go('Langganan')")}</div>`,
   );
   scrollTo(0, 0);
 }
@@ -494,7 +496,7 @@ function draw(i = exam.i) {
   } catch {
     say("Penyimpanan browser penuh. Jangan tutup halaman ini.");
   }
-  $("account").hidden = practiceOnly;
+  $("account").hidden = practiceOnly && !sales;
   $("menu").innerHTML = "";
   $("account").disabled = true;
   const { items, answers, flags } = exam,
@@ -872,7 +874,7 @@ async function show(p, current) {
       ...(me.history || []).filter((x) => x.result),
     ].sort((a, b) => b.time - a.time);
     main.innerHTML =
-      '<section class="top"><h1>Riwayat ujian</h1><p>Hasil latihan gratis tersimpan di browser ini.</p></section>' +
+      '<section class="top"><h1>Riwayat ujian</h1><p>Hasil latihan tersimpan di browser ini.</p></section>' +
       (historyList.length
         ? `<ol class="rows history">${historyList
             .map(
@@ -891,6 +893,7 @@ async function show(p, current) {
           ));
     return;
   }
+  if (practiceOnly && (await accountPage(p, current))) return;
   if (p === "Bantuan" && practiceOnly) {
     main.innerHTML =
       card(
@@ -1208,6 +1211,7 @@ async function refresh(message) {
     .join("");
   if (message) $("message").value = "";
 }
+if (practiceOnly) accountStart();
 if (exam && (!practiceOnly || !exam.id)) {
   begin(exam);
   if (!practiceOnly && localStorage.session)

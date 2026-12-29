@@ -1,1 +1,41 @@
-rules_version = '2'; service cloud.firestore { match /databases/{database}/documents { match /{path=**} { allow read, write: if false; } } }
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // The same address in every spelling Gmail accepts. public/akun.js uses the same steps.
+    function accountId() {
+      let parts = request.auth.token.email.lower().split('@');
+      return parts[1] in ['gmail.com', 'googlemail.com']
+        ? parts[0].replace('[.]', '') + '@gmail.com'
+        : parts[0] + '@' + parts[1];
+    }
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admin/$(accountId()));
+    }
+    function isBuyer() {
+      return signedIn()
+        && get(/databases/$(database)/documents/pembeli/$(accountId())).data.aktif == true
+        && request.time < get(/databases/$(database)/documents/situs/langganan).data.sampai;
+    }
+
+    // Price, last day and number of packs. Shown to every visitor.
+    match /situs/langganan {
+      allow get: if true;
+      allow write: if isAdmin();
+    }
+    // Admins are added only from Cloud Shell by the project owner.
+    match /admin/{id} {
+      allow get: if signedIn() && id == accountId();
+    }
+    match /pembeli/{id} {
+      allow get: if signedIn() && id == accountId();
+      allow read, write: if isAdmin();
+    }
+    match /paket/{id} {
+      allow get: if isBuyer() || isAdmin();
+      allow write: if isAdmin();
+    }
+  }
+}

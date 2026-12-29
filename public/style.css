@@ -1229,3 +1229,43 @@ p + b > .figure {
     }
   }
 }
+
+/* Pembelian dan admin */
+textarea.short {
+  min-height: 96px;
+}
+.steps li {
+  grid-template-columns: auto 1fr;
+  align-items: start;
+}
+.buyers li {
+  grid-template-columns: 1fr auto;
+}
+@media (max-width: 700px) {
+  .steps li {
+    grid-template-columns: 1fr;
+  }
+}
+.steps li > div {
+  width: 100%;
+}
+.steps .qris {
+  display: block;
+  margin: 14px 0;
+}
+.steps label,
+main label[for="until"] {
+  display: block;
+  margin-top: 12px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.buyers b {
+  overflow-wrap: anywhere;
+}
+.buyers small {
+  display: block;
+}
+#granted:not(:empty) {
+  margin-top: 16px;
+}

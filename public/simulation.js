@@ -1,7 +1,7 @@
 // Materi latihan mandiri. Kolom opsi diurutkan dari paling tepat untuk peninjauan.
 // Posisi pilihan di layar diacak ketika peserta memulai simulasi.
 const practiceSets = {
- TWK: `
+  TWK: `
 Rumusan Pancasila sebagai dasar negara tercantum dalam bagian mana dari UUD 1945?|Pembukaan alinea IV|Pasal 29 ayat (2)|Pasal 1 ayat (1)|Pembukaan alinea I|Aturan Peralihan|Alinea keempat memuat tujuan negara dan lima dasar negara.
 Dalam sidang BPUPKI, Soekarno menyampaikan pidato mengenai Pancasila pada …|1 Juni 1945|22 Juni 1945|17 Agustus 1945|18 Agustus 1945|20 Mei 1908|Tanggal pidato itu diperingati sebagai Hari Lahir Pancasila.
 Panitia Sembilan menyepakati naskah apa pada 22 Juni 1945?|Piagam Jakarta|Teks Proklamasi|Dekret Presiden|Sumpah Pemuda|Konstitusi RIS|Piagam Jakarta menjadi bahan perumusan Pembukaan UUD 1945.
@@ -29,7 +29,7 @@ Cinta tanah air berbeda dari kebencian terhadap bangsa lain karena cinta tanah a
 Latihan evakuasi gempa di sekolah termasuk pembinaan kesadaran bela negara karena …|Melatih disiplin, kerja sama, dan kesiapsiagaan|Mengajarkan siswa menggunakan persenjataan|Menjadikan sekolah sebagai markas pertahanan|Menggantikan peran badan penanggulangan bencana|Mempersiapkan siswa meninggalkan daerahnya|Kesiapsiagaan dan kerja sama merupakan bagian dari kemampuan awal bela negara.
 Penulisan yang sesuai ejaan bahasa Indonesia adalah …|Rapat diadakan di Jakarta pada hari Senin.|Rapat di adakan di jakarta pada hari Senin.|Rapat diadakan dijakarta pada hari senin.|Rapat diadakan di Jakarta pada hari senin.|Rapat di adakan di Jakarta pada Hari Senin.|Awalan di- ditulis serangkai, kata depan di dipisah, dan nama kota serta hari memakai huruf kapital.
 "Produksi padi naik, tetapi harga beras tetap tinggi karena biaya angkut meningkat." Gagasan yang didukung kalimat itu adalah …|Kenaikan produksi belum tentu menurunkan harga|Harga beras selalu turun ketika produksi naik|Biaya angkut tidak memengaruhi harga beras|Produksi padi turun karena biaya angkut|Petani menaikkan harga beras setiap panen|Kalimat itu menunjukkan bahwa biaya angkut dapat menahan harga tetap tinggi.`,
- TIU: `
+  TIU: `
 Semua penyuluh lapangan menguasai peta digital. Sebagian pegawai baru adalah penyuluh lapangan. Kesimpulan yang pasti benar adalah …|Sebagian pegawai baru menguasai peta digital|Semua pegawai baru menguasai peta digital|Semua pegawai baru adalah penyuluh lapangan|Tidak ada pegawai baru yang menguasai peta digital|Semua orang yang menguasai peta digital adalah pegawai baru|Bagian pegawai baru yang merupakan penyuluh lapangan pasti menguasai peta digital.
 Jika listrik padam, maka server berhenti. Jika server berhenti, maka layanan daring terganggu. Ternyata layanan daring tidak terganggu. Kesimpulan yang pasti benar adalah …|Listrik tidak padam|Listrik padam|Server berhenti, tetapi layanan daring tidak terganggu|Listrik padam atau layanan daring terganggu|Tidak ada kesimpulan yang pasti|Akibat terakhir tidak terjadi, sehingga kedua sebab sebelumnya juga tidak terjadi.
 Semua petugas arsip mengikuti pelatihan keamanan. Tidak ada relawan yang mengikuti pelatihan keamanan. Kesimpulan yang pasti benar adalah …|Tidak ada relawan yang merupakan petugas arsip|Sebagian relawan merupakan petugas arsip|Semua petugas arsip merupakan relawan|Semua orang yang mengikuti pelatihan keamanan merupakan petugas arsip|Sebagian relawan mengikuti pelatihan keamanan|Jika seorang relawan merupakan petugas arsip, ia pasti mengikuti pelatihan keamanan. Hal itu bertentangan dengan premis kedua.
@@ -62,7 +62,7 @@ Hubungan pada baris pertama berlaku juga pada baris kedua. Gambar yang tepat ada
 Hubungan pada baris pertama berlaku juga pada baris kedua. Gambar yang tepat adalah … [[h003+d3,*,h043+d5/p003+d1,*,?]]|[[p043+d3]]|[[p003+d3]]|[[p003+d1]]|[[h043+d3]]|[[p043+d1]]|Bentuk luar dibalik 180° dan jumlah titik bertambah 2.
 Gambar yang tepat untuk melengkapi matriks adalah … [[k103,s203,a003/s003,a103,k203/a203,k003,?]]|[[s103]]|[[a203]]|[[a003]]|[[a103]]|[[s003]]|Setiap baris dan kolom memuat tiap bentuk satu kali dan tiap isi satu kali.
 Gambar yang tepat untuk melengkapi matriks adalah … [[c003+o6,c003+o1+o5,c003+o1+o5+o6/c003+o3+o6,c003+o0+o1,c003+o0+o1+o3+o6/c003+o5,c003+o2,?]]|[[c003+o2+o5]]|[[c003+o0+o5]]|[[c003+o2]]|[[c003+o2+o6]]|[[c003+o5]]|Kolom ketiga menggabungkan semua titik pada kolom pertama dan kedua.`,
- TKP: `
+  TKP: `
 Sistem antrean mati saat loket ramai. Anda bertugas mengatur antrean.|Aktifkan prosedur manual, umumkan urutan dan laporkan gangguan|Koordinasikan antrean dengan kepala loket|Berikan informasi gangguan sambil menunggu|Minta semua kembali besok|Layani kenalan dahulu|Urutan yang transparan menjaga keadilan saat layanan terganggu.
 Pengguna kursi roda kesulitan menjangkau ruang pelayanan di lantai dua.|Tawarkan layanan di ruang aksesibel sesuai prosedur dan laporkan hambatan|Hubungi petugas pendamping aksesibilitas|Tawarkan jadwal saat ruang bawah tersedia|Minta keluarganya saja yang hadir tanpa memeriksa aturan|Tolak permohonan|Penyediaan akses yang setara harus menjaga keselamatan dan pilihan pemohon.
 Warga marah karena berkas kembali ditolak. Tindakan pertama Anda …|Dengarkan, periksa catatan penolakan dan jelaskan opsi perbaikan|Ajak bicara di ruang konsultasi dan panggil penanggung jawab|Berikan panduan persyaratan tertulis|Minta warga berpindah loket tanpa penjelasan|Balas dengan nada keras|Keluhan perlu ditangani berdasarkan berkas dan langkah perbaikan yang jelas.
@@ -104,23 +104,38 @@ Dalam diskusi warga, seseorang menyerukan pengucilan kelompok minoritas.|Tegaska
 Dua tugas mendesak datang bersamaan dan sumber daya terbatas.|Nilai dampak, sepakati prioritas dengan pemberi tugas dan komunikasikan jadwal|Minta keputusan prioritas dari koordinator|Kerjakan yang lebih cepat dahulu|Pilih berdasarkan kedekatan pribadi|Janjikan keduanya selesai meski mustahil|Prioritas perlu didasarkan pada dampak dan kapasitas.
 Anda menemukan langkah berulang yang membuat layanan lambat.|Ukur waktu, usulkan penyederhanaan dan uji setelah disetujui|Sampaikan rekomendasi dengan contoh kepada pimpinan|Catat keluhan untuk evaluasi mendatang|Lewati langkah tanpa mengetahui fungsinya|Hapus pemeriksaan wajib sepihak|Perbaikan proses tetap perlu menjaga kontrol wajib.
 Kinerja unit menurun selama dua bulan berturut-turut.|Analisis data dan akar masalah lalu tetapkan tindakan serta waktu evaluasi|Ajak tim membahas hambatan utama|Tingkatkan frekuensi laporan rutin|Minta semua bekerja lembur tanpa analisis|Ubah target lama agar terlihat tercapai|Perbaikan terukur membutuhkan diagnosis dan evaluasi.
-Setelah pelatihan, Anda diminta membagikan manfaatnya kepada tim.|Adakan praktik dengan contoh tugas nyata, bagikan panduan dan minta umpan balik|Presentasikan materi inti dan sediakan tanya jawab|Kirim salinan materi yang boleh dibagikan|Hanya umumkan bahwa pelatihan selesai|Simpan semua pengetahuan untuk diri sendiri|Alih pengetahuan efektif ketika rekan bisa menerapkannya pada pekerjaan.`
+Setelah pelatihan, Anda diminta membagikan manfaatnya kepada tim.|Adakan praktik dengan contoh tugas nyata, bagikan panduan dan minta umpan balik|Presentasikan materi inti dan sediakan tanya jawab|Kirim salinan materi yang boleh dibagikan|Hanya umumkan bahwa pelatihan selesai|Simpan semua pengetahuan untuk diri sendiri|Alih pengetahuan efektif ketika rekan bisa menerapkannya pada pekerjaan.`,
 };
-function shuffled(item){
- const order=[0,1,2,3,4];
- for(let i=4;i>0;i--){
-   const j=Math.floor(Math.random()*(i+1));
-   [order[i],order[j]]=[order[j],order[i]];
- }
- return {...item,options:order.map(i=>item.options[i]),points:order.map(i=>item.points[i])};
+function shuffled(item) {
+  const order = [0, 1, 2, 3, 4];
+  for (let i = 4; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return {
+    ...item,
+    options: order.map((i) => item.options[i]),
+    points: order.map((i) => item.points[i]),
+  };
 }
-function simulation(){
- return Object.entries(practiceSets).flatMap(([type,source])=>[
-   ...bank.filter(item=>item.type===type),
-   ...source.trim().split('\n').map(row=>{
-     const [q,...choices]=row.split('|');
-     const why=choices.pop();
-     return {type,q,options:choices,why,points:type==='TKP'?[5,4,3,2,1]:[5,0,0,0,0]};
-   })
- ]).map(shuffled)
+function simulation() {
+  return Object.entries(practiceSets)
+    .flatMap(([type, source]) => [
+      ...bank.filter((item) => item.type === type),
+      ...source
+        .trim()
+        .split("\n")
+        .map((row) => {
+          const [q, ...choices] = row.split("|");
+          const why = choices.pop();
+          return {
+            type,
+            q,
+            options: choices,
+            why,
+            points: type === "TKP" ? [5, 4, 3, 2, 1] : [5, 0, 0, 0, 0],
+          };
+        }),
+    ])
+    .map(shuffled);
 }

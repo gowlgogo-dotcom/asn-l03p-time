@@ -10,6 +10,8 @@ export const marker = '<html lang="id" data-asn-practice>';
 const assets = [
   "index.html",
   "app.js",
+  "akun.js",
+  "qris.jpg",
   "style.css",
   "fonts.css",
   "bank.js",

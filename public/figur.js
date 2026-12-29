@@ -60,7 +60,9 @@ function figure(code) {
                 "yang ditanyakan",
               ],
             ]
-          : cell.split("+").map((layer) => figureLayer(layer, cell.includes("c")));
+          : cell
+              .split("+")
+              .map((layer) => figureLayer(layer, cell.includes("c")));
       names.push(layers.map((l) => l[1]).join(" dengan "));
       return `${at}<rect x="-36" y="-36" width="72" height="72" rx="6" fill="#fff" stroke="#c4d0e2"/>${layers.map((l) => l[0]).join("")}</g>`;
     }),
