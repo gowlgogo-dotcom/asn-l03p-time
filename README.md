@@ -12,7 +12,7 @@ Rilis ini tidak menautkan tagihan, membuat database, atau menerbitkan Functions 
 
 ### Rilis otomatis
 
-Pemilik menjalankan `node scripts/otomatis.mjs` sekali di Cloud Shell. Skrip membuat akun layanan dengan izin Hosting, menghubungkannya ke GitHub melalui Workload Identity Federation tanpa kunci tersimpan, lalu menerbitkan situs. Hanya `.github/workflows/rilis.yml` di cabang `main` yang dapat memakainya. Setelah pemicu `push` diaktifkan, setiap commit di `main` langsung tayang, jadi gabungkan hanya perubahan yang sudah disetujui. Jika versi berlangganan sedang tayang, rilis otomatis versi gratis dilewati.
+Pemilik menjalankan `node scripts/otomatis.mjs` sekali di Cloud Shell. Skrip membuat akun layanan dengan izin Hosting, menghubungkannya ke GitHub melalui Workload Identity Federation tanpa kunci tersimpan, lalu menerbitkan situs. Hanya `.github/workflows/rilis.yml` di cabang `main` yang dapat memakainya. Setiap commit di `main` langsung tayang, jadi gabungkan hanya perubahan yang sudah disetujui. Jika versi berlangganan sedang tayang, rilis otomatis versi gratis dilewati.
 
 ## Pengujian lokal
 

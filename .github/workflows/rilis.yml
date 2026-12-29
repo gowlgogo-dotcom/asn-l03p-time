@@ -1,7 +1,9 @@
 name: Rilis situs
 
-# Pemicu push ke main ditambahkan setelah scripts/otomatis.mjs dijalankan pemilik.
+# Setiap commit di main langsung tayang. Gabungkan hanya perubahan yang sudah disetujui.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
