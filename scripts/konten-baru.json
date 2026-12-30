@@ -1,0 +1,75 @@
+{
+  "tiktok": [
+    {
+      "hari": "Rabu, 30 Desember",
+      "judul": "Video cari yang beda",
+      "berkas": ["video-cari-yang-beda.mp4"],
+      "caption": "Ada satu burung hantu yang beda. Anda sampai level berapa?\nTulis 1, 2, atau 3 di komentar.\n\n5 paket latihan SKD gratis. Ketik asnlo3p.my.id di browser Anda.\nLatihan mandiri, bukan akun resmi BKN atau pemerintah.\n#CPNS2027 #SKDCPNS #TebakGambar #AsahOtak"
+    },
+    {
+      "hari": "Kamis, 31 Desember",
+      "judul": "Video tipe pejuang CPNS",
+      "berkas": ["video-tipe-pejuang-cpns.mp4"],
+      "caption": "Tahun baru sebentar lagi. Anda tipe 1, 2, 3, atau 4?\nJawab jujur di komentar, lalu tandai teman yang tipe 1.\n\n5 paket latihan SKD gratis. Ketik asnlo3p.my.id di browser Anda.\nLatihan mandiri, bukan akun resmi BKN atau pemerintah.\n#CPNS2027 #PejuangCPNS #SKDCPNS #Resolusi2027"
+    },
+    {
+      "hari": "Jumat, 1 Januari",
+      "judul": "Video teka-teki buah",
+      "berkas": ["video-teka-teki-buah.mp4"],
+      "caption": "Jawab dulu sebelum waktunya habis. Dapat 48 atau 42?\nTulis jawaban pertama Anda di komentar.\n\n5 paket latihan SKD gratis. Ketik asnlo3p.my.id di browser Anda.\nLatihan mandiri, bukan akun resmi BKN atau pemerintah.\n#CPNS2027 #SKDCPNS #TekaTeki #AsahOtak"
+    }
+  ],
+  "instagram": [
+    {
+      "hari": "Rabu, 30 Desember",
+      "judul": "Reels cari yang beda",
+      "berkas": ["video-cari-yang-beda.mp4"],
+      "caption": "Ada satu burung hantu yang beda. Anda sampai level berapa?\nTulis 1, 2, atau 3 di komentar.\n\n5 paket latihan SKD gratis, link di bio.\nLatihan mandiri, bukan akun resmi BKN atau pemerintah.\n#CPNS2027 #SKDCPNS #TebakGambar #AsahOtak"
+    },
+    {
+      "hari": "Kamis, 31 Desember",
+      "judul": "6 gambar geser tipe pejuang CPNS",
+      "petunjuk": "Pilih keenam gambar sekaligus, berurutan dari 1 sampai 6.",
+      "berkas": [
+        "tipe-1.png",
+        "tipe-2.png",
+        "tipe-3.png",
+        "tipe-4.png",
+        "tipe-5.png",
+        "tipe-6.png"
+      ],
+      "caption": "Anda pejuang CPNS tipe apa? Geser sampai habis, lalu tulis nomornya di komentar.\nTandai teman yang selalu bilang \"besok saja\".\n\n5 paket latihan SKD gratis, link di bio.\nLatihan mandiri, bukan akun resmi BKN atau pemerintah.\n#CPNS2027 #PejuangCPNS #SKDCPNS #Resolusi2027"
+    },
+    {
+      "hari": "Jumat, 1 Januari",
+      "judul": "Reels teka-teki buah",
+      "berkas": ["video-teka-teki-buah.mp4"],
+      "caption": "Jawab dulu sebelum waktunya habis. Dapat 48 atau 42?\nTulis jawaban pertama Anda di komentar.\n\n5 paket latihan SKD gratis, link di bio.\nLatihan mandiri, bukan akun resmi BKN atau pemerintah.\n#CPNS2027 #SKDCPNS #TekaTeki #AsahOtak"
+    }
+  ],
+  "x": [
+    {
+      "hari": "Rabu, 30 Desember, malam",
+      "judul": "Gambar teka-teki buah",
+      "berkas": ["buah-soal.png"],
+      "caption": "Apel, pisang, kelapa. Berapa hasil akhirnya?\n\nBalas dengan jawaban pertama Anda, jangan dihitung ulang.\n\nLatihan SKD gratis: https://asnlo3p.my.id\n\n#CPNS2027 #SKDCPNS",
+      "balasan": "Jawabannya 42.\nApel 10, pisang 4, kelapa 2. Perkalian dikerjakan dulu: 10 × 4 = 40, lalu ditambah 2.\nYang menjawab 48 menjumlahkan dulu.",
+      "berkas_balasan": ["buah-jawab.png"]
+    },
+    {
+      "hari": "Kamis, 31 Desember, malam",
+      "judul": "4 gambar tipe pejuang CPNS",
+      "petunjuk": "Pilih keempat gambar sekaligus, berurutan.",
+      "berkas": ["tipe-2.png", "tipe-3.png", "tipe-4.png", "tipe-5.png"],
+      "caption": "Empat tipe pejuang CPNS menjelang 2027. Anda nomor berapa?\n\n1. Si Mulai Besok\n2. Si Beli Buku\n3. Si Kebut Semalam\n4. Si Latihan Tiap Hari\n\nMau pindah ke tipe 4? Mulai gratis: https://asnlo3p.my.id\n\n#CPNS2027 #PejuangCPNS"
+    },
+    {
+      "hari": "Jumat, 1 Januari, malam",
+      "judul": "Gambar cari yang beda",
+      "berkas": ["beda-soal.png"],
+      "caption": "Ada 25 burung hantu, satu yang beda.\n\nKetemu dalam berapa detik? Balas dengan baris dan urutannya.\n\nLatihan SKD gratis: https://asnlo3p.my.id\n\n#CPNS2027 #SKDCPNS",
+      "balasan": "Jawabannya baris 4, urutan ke-4 dari kiri. Matanya melirik ke arah yang berlawanan.",
+      "berkas_balasan": ["beda-jawab.png"]
+    }
+  ]
+}

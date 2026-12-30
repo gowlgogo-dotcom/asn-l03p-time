@@ -56,13 +56,37 @@ const quizzes = (network, label, first, hint = "Satu video per hari.") =>
     [["Caption", x[network]]],
   ]);
 
-// Each post: when, title, files, note, then [label, text] pairs to copy.
+// Newest posts, shown first. Files for a reply stay next to the reply text.
+const latest = JSON.parse(
+  readFileSync(join(root, "scripts/konten-baru.json"), "utf8"),
+);
+const fresh = (network, before) => [
+  "Konten baru",
+  ...latest[network].map((x) => [
+    x.hari,
+    x.judul,
+    x.berkas,
+    x.petunjuk ||
+      (x.balasan ? "Kirim jawabannya besok, setelah ada yang menebak." : ""),
+    [
+      ["Caption", x.caption],
+      ...(x.balasan
+        ? [["Balasan, kirim besok", x.balasan, x.berkas_balasan]]
+        : []),
+    ],
+  ]),
+  before,
+];
+
+// Each post: when, title, files, note, then [label, text, files] to copy.
+// A plain string is a heading between posts.
 const groups = [
   [
     "instagram",
     "Instagram",
     "Isi tautan di profil dulu supaya “link di bio” bisa diketuk.",
     [
+      ...fresh("instagram", "Konten sebelumnya, lanjutkan mulai 2 Januari"),
       [
         "Sekali saja",
         "Tautan di profil",
@@ -109,8 +133,9 @@ const groups = [
   [
     "x",
     "X",
-    "Satu unggahan per hari. Kirim balasannya di bawah unggahan yang sama.",
+    "Konten baru diunggah malam hari, jadwal 7 hari diunggah siang. Kirim balasannya di bawah unggahan yang sama.",
     [
+      ...fresh("x", "Jadwal 7 hari"),
       ["Sekali saja", "Bio profil X", [], "", [bio]],
       [
         "Selasa, 29 Desember",
@@ -304,6 +329,7 @@ const groups = [
     "TikTok",
     "Tulis asnlo3p.my.id di bio, karena tautan di caption tidak bisa diketuk.",
     [
+      ...fresh("tiktok", "Konten sebelumnya, lanjutkan mulai 2 Januari"),
       [
         "Sekali saja",
         "Banner profil",
@@ -461,11 +487,24 @@ const size = (file) => {
 const media = (file, title, i, all) => `<div class="berkas">
 ${file.endsWith("mp4") ? `<video src="unduh/${file}" controls playsinline preload="none"></video>` : `<img src="unduh/${file}" alt="" loading="lazy">`}
 <a href="unduh/${file}" download="${file}" aria-label="Unduh ${esc(title)}${all > 1 ? " " + (i + 1) : ""}">Unduh${all > 1 ? " " + (i + 1) : ""}</a><small>${size(file)}</small></div>`;
-const post = ([when, title, files, hint, copies, names]) => `<article>
+const reply = (label, title, files) => {
+  const name = label.split(",")[0].toLowerCase();
+  return files
+    .map((f, i) =>
+      media(f, `gambar ${name}, ${title}`, i, files.length).replace(
+        ">Unduh<",
+        `>Unduh gambar ${name}<`,
+      ),
+    )
+    .join("");
+};
+const card = ([when, title, files, hint, copies, names]) => `<article>
 <p class="kapan">${when}</p><h3>${esc(title)}</h3>${hint ? `<p>${esc(hint)}</p>` : ""}
 ${files.length ? `<div class="media${files.length > 1 && !names ? " banyak" : ""}">${files.map((f, i) => (names ? `<div><b>${names[i]}</b>${media(f, names[i], 0, 1)}</div>` : media(f, title, i, files.length))).join("\n")}</div>` : ""}
-${copies.map(([label, value]) => `<div class="teks"><b>${label}</b><pre>${esc(value)}</pre><button type="button" aria-label="Salin ${label.toLowerCase()}, ${esc(title)}">Salin ${label.split(",")[0].toLowerCase()}</button></div>`).join("\n")}
+${copies.map(([label, value, extra = []]) => `<div class="teks"><b>${label}</b><pre>${esc(value)}</pre><button type="button" aria-label="Salin ${label.toLowerCase()}, ${esc(title)}">Salin ${label.split(",")[0].toLowerCase()}</button>${reply(label, title, extra)}</div>`).join("\n")}
 </article>`;
+const post = (x) =>
+  typeof x === "string" ? `<h3 class="kelompok">${x}</h3>` : card(x);
 
 const html = `<!doctype html>
 <html lang="id">
@@ -484,6 +523,8 @@ main { max-width: 720px; margin: auto; padding: 24px 16px 64px; }
 .pilih a[aria-current] { background: #14213d; border-color: #14213d; color: #fff; }
 article { margin: 14px 0; padding: 16px; background: #fff; border: 1px solid #dbe4f2; border-radius: 18px; }
 article h3 { margin: 0 0 6px; font-size: 20px; }
+.kelompok { margin: 28px 0 0; font-size: 22px; }
+.teks .berkas { margin-top: 14px; }
 .kapan { margin: 0; color: #1249bd; font-weight: 700; font-size: 14px; }
 .media { display: grid; gap: 12px; margin-top: 12px; }
 .banyak { grid-template-columns: 1fr 1fr; }
