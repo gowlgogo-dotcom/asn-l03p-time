@@ -40,7 +40,7 @@ const linkScore = text(
 const tags = "\n#CPNS2027 #SKDCPNS #LatihanSKD";
 const bio = [
   "Bio profil",
-  "Latihan SKD CPNS 2027: kuis harian, soal HOTS, dan 5 paket simulasi gratis. Latihan mandiri, bukan akun resmi BKN atau pemerintah.",
+  "Latihan SKD CPNS 2026: kuis harian, soal HOTS, dan 5 paket simulasi gratis. Latihan mandiri, bukan akun resmi BKN atau pemerintah.",
 ];
 
 // Four quiz videos shared by every network, each with its own caption there.
@@ -475,6 +475,29 @@ const groups = [
     ],
   ],
 ];
+
+// Searchable captions replace the ones above; every entry must match exactly one post.
+const captions = JSON.parse(
+  readFileSync(join(root, "scripts/caption-fyp.json"), "utf8"),
+);
+for (const [id, , , posts] of groups) {
+  const cards = posts.filter((x) => typeof x !== "string");
+  const caption = (x) => x[4].find(([label]) => label === "Caption");
+  for (const { judul_mengandung: part, caption: value } of captions[id] || []) {
+    const hits = cards.filter((x) =>
+      x[1].toLowerCase().includes(part.toLowerCase()),
+    );
+    if (hits.length !== 1 || !caption(hits[0]))
+      throw new Error(
+        `Caption ${id} "${part}" cocok dengan ${hits.length} kartu`,
+      );
+    caption(hits[0])[1] = value;
+  }
+  if (id === "facebook")
+    for (const x of cards)
+      if (caption(x))
+        caption(x)[1] = caption(x)[1].replaceAll("#CPNS2027", "#CPNS2026");
+}
 
 const esc = (s) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
