@@ -48,6 +48,7 @@ test("Paket Spark hanya berisi aset publik, tanpa konfigurasi server", () => {
     "robots.txt",
     "simulation.js",
     "sitemap.xml",
+    "soal-skd-gratis.html",
     "style.css",
     "unduh",
     "unduh.html",

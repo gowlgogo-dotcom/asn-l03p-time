@@ -252,6 +252,7 @@ const tile = (name, title, note, call) =>
   `<button class="tile ${name}" onclick="${call}">${icon(name)}<b>${title}</b><small>${note}</small></button>`;
 // Separate pages that search engines can list. They are written by scripts/halaman.mjs.
 const guides = [
+  ["soal-skd-gratis.html", "Soal SKD gratis", "550 soal dan pembahasan"],
   ["latihan-twk.html", "Contoh soal TWK", "Soal, kunci, dan pembahasan"],
   ["latihan-tiu.html", "Contoh soal TIU", "Verbal, numerik, dan figural"],
   ["latihan-tkp.html", "Contoh soal TKP", "Bobot nilai 1 sampai 5"],

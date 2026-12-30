@@ -28,15 +28,15 @@ function samples(refs) {
 const subject = (type, name, count, minimum, intro, topics, refs, tips) => ({
   file: `latihan-${type.toLowerCase()}.html`,
   link: `Contoh soal ${type}`,
-  title: `Contoh Soal ${type} CPNS 2027 dan Pembahasan`,
-  description: `Contoh soal ${type} (${name}) untuk latihan SKD CPNS 2027, lengkap dengan kunci, pembahasan, dan kisi-kisi. Latihan mandiri gratis.`,
+  title: `Contoh Soal ${type} CPNS 2026 dan Pembahasan`,
+  description: `Contoh soal ${type} (${name}) untuk latihan SKD CPNS 2026, lengkap dengan kunci, pembahasan, dan kisi-kisi. Latihan mandiri gratis.`,
   body: `<p>${intro}</p>
 ${list([
   ["Jumlah soal", count],
   ["Nilai maksimal", count * 5],
   ["Ambang batas umum", minimum],
 ])}
-<h2>Kisi-kisi ${type} 2026/2027</h2><p>Materi berikut mengikuti ${rule}.</p>
+<h2>Kisi-kisi ${type} CPNS 2026</h2><p>Materi berikut mengikuti ${rule}.</p>
 <ul>${topics.map((x) => `<li>${x}</li>`).join("")}</ul>
 <h2>Contoh soal ${type} dan pembahasan</h2>${samples(refs)}
 <h2>Cara berlatih</h2><p>${tips}</p>${
@@ -110,7 +110,44 @@ ${groupList("Lembaga", "lembaga", groups.lembaga)}
 }
 </script>`,
 };
+const freePage = {
+  file: "soal-skd-gratis.html",
+  link: "Soal SKD gratis",
+  title: "Soal SKD Gratis CPNS 2026: 550 Soal dan Pembahasan",
+  description:
+    "Kerjakan 550 soal SKD gratis untuk CPNS 2026: 5 paket TWK, TIU, dan TKP dengan waktu 100 menit, nilai otomatis, dan pembahasan. Tanpa daftar.",
+  body: `<p>Tersedia <b>5 paket soal SKD gratis</b> dengan susunan seperti tes sebenarnya: 110 soal dalam 100 menit. Nilai TWK, TIU, dan TKP langsung keluar setelah selesai, lengkap dengan pembahasan setiap soal.</p>
+<p><a class="button" href="./#gratis">Kerjakan soal SKD gratis</a></p>
+${table(
+  ["Materi", "Soal per paket", "Total 5 paket", "Contoh soal"],
+  [
+    ["TWK", 30, 150, '<a href="latihan-twk.html">Lihat TWK</a>'],
+    ["TIU", 35, 175, '<a href="latihan-tiu.html">Lihat TIU</a>'],
+    ["TKP", 45, 225, '<a href="latihan-tkp.html">Lihat TKP</a>'],
+    ["Jumlah", 110, 550, ""],
+  ],
+)}
+<h2>Cara mengerjakan</h2><ol><li>Buka <a href="./#gratis">halaman latihan gratis</a> dari HP atau komputer.</li><li>Pilih salah satu dari lima paket. Anda tidak perlu mendaftar.</li><li>Kerjakan dalam 100 menit, lalu lihat nilai dan pembahasannya.</li><li>Bandingkan nilai Anda dengan <a href="ambang-batas-skd-2027.html">ambang batas SKD</a>.</li></ol>
+<h2>Contoh soal SKD dan pembahasan</h2>${samples([
+    [4, 6],
+    [4, 18],
+    [5, 12],
+    [4, 33],
+    [4, 45],
+    [5, 36],
+    [5, 51],
+    [4, 69],
+    [5, 93],
+    [4, 90],
+  ])}
+<p><a href="./#gratis">Kerjakan paket lengkapnya</a></p>
+<h2>Pertanyaan yang sering diajukan</h2>
+<h3>Apakah benar-benar gratis?</h3><p>Ya. Lima paket ini bisa dikerjakan tanpa pembayaran dan tanpa akun. Ada 15 paket tambahan berbayar bagi yang ingin berlatih lebih banyak, tetapi tidak wajib.</p>
+<h3>Apakah soalnya sama dengan soal SKD asli?</h3><p>Tidak. Ini soal latihan buatan sendiri yang mengikuti kisi-kisi dalam ${rule}. Tidak ada yang bisa menjamin soal yang sama akan keluar.</p>
+<h3>Kapan SKD CPNS 2026 berlangsung?</h3><p>SKD berlangsung 2 sampai 21 Februari 2027. Lihat <a href="jadwal-skd-2027.html">jadwal lengkapnya</a>.</p>`,
+};
 export const pages = [
+  freePage,
   subject(
     "TWK",
     "Tes Wawasan Kebangsaan",
@@ -179,9 +216,9 @@ export const pages = [
   {
     file: "ambang-batas-skd-2027.html",
     link: "Ambang batas SKD",
-    title: "Passing Grade SKD CPNS 2027: Ambang Batas TWK, TIU, TKP",
+    title: "Passing Grade SKD CPNS 2026: Ambang Batas TWK, TIU, TKP",
     description:
-      "Nilai ambang batas (passing grade) SKD CPNS 2027 menurut KepmenPANRB 674/2026: TWK 65, TIU 80, TKP 166. Lengkap dengan jumlah soal dan nilai maksimal.",
+      "Nilai ambang batas (passing grade) SKD CPNS 2026 menurut KepmenPANRB 674/2026: TWK 65, TIU 80, TKP 166. Lengkap dengan jumlah soal dan nilai maksimal.",
     body: `<p>Pelamar kebutuhan umum harus mencapai tiga ambang batas sekaligus: <b>TWK 65, TIU 80, dan TKP 166</b>. Nilai ini ditetapkan dalam ${rule}.</p>
 ${table(
   ["Materi", "Jumlah soal", "Nilai maksimal", "Ambang batas"],
@@ -199,10 +236,10 @@ ${table(
   {
     file: "jadwal-skd-2027.html",
     link: "Jadwal SKD 2027",
-    title: "Jadwal SKD CPNS 2027: Tanggal Tes dan Pengumuman",
+    title: "Jadwal SKD CPNS 2026: Tanggal Tes dan Pengumuman",
     description:
-      "Jadwal SKD CPNS 2027 berlangsung 2 sampai 21 Februari 2027. Lihat tanggal pengumuman administrasi, jadwal SKD, hasil SKD, dan SKB beserta sumber resminya.",
-    body: `<p>SKD CPNS berlangsung <b>2 sampai 21 Februari 2027</b>. Jadwal ini mengikuti surat BKN tertanggal 21 Desember 2026 yang memperpanjang masa pendaftaran.</p>
+      "Jadwal SKD CPNS 2026 berlangsung 2 sampai 21 Februari 2027. Lihat tanggal pengumuman administrasi, jadwal SKD, hasil SKD, dan SKB beserta sumber resminya.",
+    body: `<p>SKD CPNS 2026 berlangsung <b>2 sampai 21 Februari 2027</b>. Jadwal ini mengikuti surat BKN tertanggal 21 Desember 2026 yang memperpanjang masa pendaftaran.</p>
 ${table(
   ["Tahapan", "Tanggal"],
   [
@@ -257,7 +294,7 @@ ${x.channelShown ? "" : `<h2>Saluran WhatsApp</h2><p>Ikuti saluran <a href="${ch
   .map((y) => `<li><a href="${y.file}">${y.title}</a></li>`)
   .join("")}</ul>
 </main>
-<footer><div class="wrap"><strong>ASN L03P TIME</strong><p>Latihan mandiri SKD CPNS 2027. Bukan situs resmi BKN atau pemerintah.</p></div></footer>
+<footer><div class="wrap"><strong>ASN L03P TIME</strong><p>Latihan mandiri SKD CPNS 2026. Bukan situs resmi BKN atau pemerintah.</p></div></footer>
 </body>
 </html>
 `;

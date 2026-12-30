@@ -40,6 +40,7 @@ const assets = [
   "pratinjau.png",
   "robots.txt",
   "sitemap.xml",
+  "soal-skd-gratis.html",
   // Promo material for the owner to save on a phone. Reached by its address only.
   "unduh.html",
   ...readdirSync(join(root, "public/unduh"))
