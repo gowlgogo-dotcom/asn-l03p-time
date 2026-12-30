@@ -1,0 +1,158 @@
+{
+  "nasional": [
+    {
+      "singkat": "Pejuang CPNS 2026",
+      "nama": "Semua instansi",
+      "tautan": "",
+      "ikon": "👥"
+    }
+  ],
+  "kementerian": [
+    {
+      "singkat": "Kemdiktisaintek",
+      "nama": "Kementerian Pendidikan Tinggi, Sains, dan Teknologi",
+      "tautan": "",
+      "ikon": "🎓"
+    },
+    {
+      "singkat": "Kemendikdasmen",
+      "nama": "Kementerian Pendidikan Dasar dan Menengah",
+      "tautan": "",
+      "ikon": "📚"
+    },
+    {
+      "singkat": "Kemenkes",
+      "nama": "Kementerian Kesehatan",
+      "tautan": "",
+      "ikon": "🩺"
+    },
+    {
+      "singkat": "Kemenag",
+      "nama": "Kementerian Agama",
+      "tautan": "",
+      "ikon": "🕊️"
+    },
+    {
+      "singkat": "Kemenkeu",
+      "nama": "Kementerian Keuangan",
+      "tautan": "",
+      "ikon": "💰"
+    },
+    {
+      "singkat": "Kemenkum",
+      "nama": "Kementerian Hukum",
+      "tautan": "",
+      "ikon": "⚖️"
+    },
+    {
+      "singkat": "Kemenham",
+      "nama": "Kementerian Hak Asasi Manusia",
+      "tautan": "",
+      "ikon": "🤝"
+    },
+    {
+      "singkat": "Kemenimipas",
+      "nama": "Kementerian Imigrasi dan Pemasyarakatan",
+      "tautan": "",
+      "ikon": "🛂"
+    },
+    {
+      "singkat": "Kementan",
+      "nama": "Kementerian Pertanian",
+      "tautan": "",
+      "ikon": "🌾"
+    },
+    {
+      "singkat": "Kemenhut",
+      "nama": "Kementerian Kehutanan",
+      "tautan": "",
+      "ikon": "🌳"
+    },
+    {
+      "singkat": "KKP",
+      "nama": "Kementerian Kelautan dan Perikanan",
+      "tautan": "",
+      "ikon": "🐟"
+    },
+    {
+      "singkat": "Kemenkop",
+      "nama": "Kementerian Koperasi",
+      "tautan": "",
+      "ikon": "🏪"
+    },
+    {
+      "singkat": "Kemenpora",
+      "nama": "Kementerian Pemuda dan Olahraga",
+      "tautan": "",
+      "ikon": "🏅"
+    },
+    {
+      "singkat": "Kemendukbangga",
+      "nama": "Kementerian Kependudukan dan Pembangunan Keluarga",
+      "tautan": "",
+      "ikon": "👪"
+    },
+    {
+      "singkat": "Kemlu",
+      "nama": "Kementerian Luar Negeri",
+      "tautan": "",
+      "ikon": "🌐"
+    }
+  ],
+  "lembaga": [
+    {
+      "singkat": "Mahkamah Agung",
+      "nama": "Mahkamah Agung",
+      "tautan": "",
+      "ikon": "🏛️"
+    },
+    {
+      "singkat": "Kejaksaan",
+      "nama": "Kejaksaan Agung",
+      "tautan": "",
+      "ikon": "📜"
+    },
+    {
+      "singkat": "Polri",
+      "nama": "Kepolisian Negara Republik Indonesia",
+      "tautan": "",
+      "ikon": "🚓"
+    },
+    {
+      "singkat": "BGN",
+      "nama": "Badan Gizi Nasional",
+      "tautan": "",
+      "ikon": "🥗"
+    },
+    {
+      "singkat": "BPKP",
+      "nama": "Badan Pengawasan Keuangan dan Pembangunan",
+      "tautan": "",
+      "ikon": "🔎"
+    },
+    {
+      "singkat": "BPK",
+      "nama": "Badan Pemeriksa Keuangan",
+      "tautan": "",
+      "ikon": "🧮"
+    },
+    {
+      "singkat": "BPS",
+      "nama": "Badan Pusat Statistik",
+      "tautan": "",
+      "ikon": "📊"
+    },
+    {
+      "singkat": "BIN",
+      "nama": "Badan Intelijen Negara",
+      "tautan": "",
+      "ikon": "🛰️"
+    },
+    {
+      "singkat": "BSSN",
+      "nama": "Badan Siber dan Sandi Negara",
+      "tautan": "",
+      "ikon": "🔐"
+    }
+  ]
+}

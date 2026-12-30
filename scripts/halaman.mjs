@@ -46,6 +46,65 @@ ${list([
 <h2>Contoh soal HOTS</h2><p>HOTS (Higher Order Thinking Skills) adalah soal yang menuntut analisis dan penalaran, bukan hafalan. Tersedia 75 contoh soal HOTS gratis dengan pembahasan, sebagian besar TIU dan selebihnya TWK.</p><p><a href="./#langganan">Coba Soal HOTS</a></p>`
   }`,
 });
+// WhatsApp groups run by the owner. Paste an invite link in scripts/grup.json to open a group.
+// No official emblems: these groups do not belong to the ministries.
+const groups = JSON.parse(
+  readFileSync(new URL("grup.json", import.meta.url), "utf8"),
+);
+const arrow = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const groupRow = (name, note, link, mark, label = "Gabung") => {
+  if (
+    link &&
+    !/^https:\/\/(chat\.whatsapp\.com|whatsapp\.com)\/[\w/?=-]+$/.test(link)
+  )
+    throw Error("Tautan grup salah: " + name);
+  return `<li><span class="mark" aria-hidden="true">${mark}</span><div><b>${esc(name)}</b><small>${esc(note)}</small></div>${
+    link
+      ? `<a class="join" href="${link}" target="_blank" rel="noopener" aria-label="${label} ${esc(name)}">${label}${arrow}</a>`
+      : `<span class="soon">Segera</span>`
+  }</li>`;
+};
+const groupList = (title, id, rows) =>
+  `<h2 id="${id}">${title}</h2><ul class="groups">${rows.map((x) => groupRow("CPNS " + x.singkat + " 2026", x.nama, x.tautan, x.ikon)).join("")}</ul>`;
+const groupPage = {
+  file: "grup-cpns-2026.html",
+  link: "Grup WhatsApp CPNS",
+  title: "Grup WhatsApp CPNS 2026 per Instansi",
+  description:
+    "Daftar grup WhatsApp CPNS 2026 untuk 24 instansi: Kemenkeu, Kemenkes, Kemenag, Kemenkum, Kejaksaan, Mahkamah Agung, BPS, dan lainnya. Gratis.",
+  channelShown: true,
+  body: `<p>Pilih instansi yang Anda lamar, lalu bertukar kabar jadwal, berkas, dan latihan SKD dengan sesama pelamar. Semua grup gratis.</p>
+<p class="notice">Grup ini dikelola ASN L03P TIME, bukan grup resmi instansi.</p>
+<h2 id="nasional">Saluran dan grup nasional</h2><ul class="groups">${groupRow("SKD ASN LOOP TIME", "Saluran WhatsApp, kabar dan latihan", channel, "📣", "Ikuti")}${groups.nasional.map((x) => groupRow(x.singkat, x.nama, x.tautan, x.ikon)).join("")}</ul>
+<label class="find" for="cari">Cari instansi<input id="cari" type="search" placeholder="Contoh: Kemenkes" autocomplete="off"></label>
+<p id="kosong" role="status" hidden>Instansi tidak ditemukan. Coba nama lengkapnya.</p>
+${groupList("Grup kementerian", "kementerian", groups.kementerian)}
+${groupList("Grup lembaga", "lembaga", groups.lembaga)}
+<p>Daftar ini memuat <b>24 instansi pusat</b> yang membuka CPNS 2026. Pemerintah daerah tidak membuka formasi pada seleksi ini.</p>
+<h2>Aman di dalam grup</h2><ul><li>Jangan pernah membagikan kode OTP, kata sandi SSCASN, atau foto KTP.</li><li>Tidak ada pihak yang bisa menjamin kelulusan. Laporkan ke admin jika ada yang menawarkannya.</li><li>Anggota lain di grup dapat melihat nomor WhatsApp Anda.</li><li>Pastikan setiap kabar di <a href="https://sscasn.bkn.go.id/">SSCASN BKN</a> dan situs resmi instansi.</li></ul>
+<script>
+{
+  const input = document.getElementById("cari"), none = document.getElementById("kosong");
+  const lists = ["kementerian", "lembaga"].map((id) => document.getElementById(id));
+  const filter = () => {
+    const words = input.value.toLowerCase().split(/\\s+/).filter(Boolean);
+    let found = 0;
+    for (const title of lists) {
+      let shown = 0;
+      for (const row of title.nextElementSibling.children) {
+        const text = row.querySelector("div").textContent.toLowerCase();
+        row.hidden = !words.every((w) => text.includes(w));
+        shown += !row.hidden;
+      }
+      title.hidden = !shown;
+      found += shown;
+    }
+    none.hidden = found > 0;
+  };
+  input.addEventListener("input", filter);
+}
+</script>`,
+};
 export const pages = [
   subject(
     "TWK",
@@ -154,6 +213,7 @@ ${table(
 <p>Sumber: <a href="${scheduleUrl}">Kementerian Sekretariat Negara</a>. Jadwal dapat berubah, jadi periksa juga <a href="https://sscasn.bkn.go.id/">SSCASN BKN</a> dan pengumuman instansi Anda.</p>
 <h2>Yang dapat disiapkan sekarang</h2><ul><li>Kerjakan satu simulasi 110 soal untuk mengetahui nilai awal Anda.</li><li>Bandingkan nilai TWK, TIU, dan TKP dengan <a href="ambang-batas-skd-2027.html">ambang batas</a>.</li><li>Latih materi yang nilainya paling jauh dari ambang batas, lalu ulangi simulasi.</li></ul>`,
   },
+  groupPage,
 ];
 
 const index = read("index.html");
@@ -186,7 +246,7 @@ const page = (x) => `<!doctype html>
 <h1>${x.title}</h1>
 ${x.body}
 <section class="cta"><h2>Ukur nilai SKD Anda</h2><p>Tersedia 5 paket simulasi gratis berisi 550 soal, tanpa akun dan tanpa pembayaran.</p><a class="button" href="./#gratis">Kerjakan simulasi gratis</a></section>
-<h2>Saluran WhatsApp</h2><p>Ikuti saluran <a href="${channel}" target="_blank" rel="noopener">SKD ASN LOOP TIME</a> di WhatsApp untuk mendapatkan kabar terbaru.</p>
+${x.channelShown ? "" : `<h2>Saluran WhatsApp</h2><p>Ikuti saluran <a href="${channel}" target="_blank" rel="noopener">SKD ASN LOOP TIME</a> di WhatsApp untuk mendapatkan kabar terbaru.</p>`}
 <h2>Panduan lainnya</h2><ul>${pages
   .filter((y) => y !== x)
   .map((y) => `<li><a href="${y.file}">${y.title}</a></li>`)

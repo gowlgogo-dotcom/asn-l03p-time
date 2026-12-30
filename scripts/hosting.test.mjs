@@ -31,6 +31,7 @@ test("Paket Spark hanya berisi aset publik, tanpa konfigurasi server", () => {
     "figur.js",
     "fonts.css",
     "google868961e4a9c63919.html",
+    "grup-cpns-2026.html",
     "hot.json",
     "ikon.svg",
     "index.html",
