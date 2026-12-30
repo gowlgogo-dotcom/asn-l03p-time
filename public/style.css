@@ -866,6 +866,17 @@ tbody tr:last-child > * {
   background: #dce8ff;
   font-size: 24px;
 }
+.groups em {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: #e3f4ec;
+  color: #0b6148;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 700;
+}
 #lembaga + .groups .mark {
   background: #fff0c4;
 }
@@ -1352,4 +1363,18 @@ main label[for="until"] {
 }
 #granted:not(:empty) {
   margin-top: 16px;
+}
+@media (max-width: 600px) {
+  .guide-page .groups li {
+    gap: 10px;
+    padding: 12px;
+  }
+  .groups .mark {
+    width: 42px;
+    height: 42px;
+    font-size: 21px;
+  }
+  .groups .join svg {
+    display: none;
+  }
 }

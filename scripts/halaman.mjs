@@ -52,34 +52,39 @@ const groups = JSON.parse(
   readFileSync(new URL("grup.json", import.meta.url), "utf8"),
 );
 const arrow = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const groupRow = (name, note, link, mark, label = "Gabung") => {
+// Until an agency has a group of its own, its button opens the general group and says so.
+const general = groups.nasional[0].tautan;
+const shared = [...groups.kementerian, ...groups.lembaga].some(
+  (x) => !x.tautan,
+);
+const groupRow = (name, note, link, mark, label = "Gabung", common = false) => {
   if (
     link &&
     !/^https:\/\/(chat\.whatsapp\.com|whatsapp\.com)\/[\w/?=-]+$/.test(link)
   )
     throw Error("Tautan grup salah: " + name);
-  return `<li><span class="mark" aria-hidden="true">${mark}</span><div><b>${esc(name)}</b><small>${esc(note)}</small></div>${
+  return `<li><span class="mark" aria-hidden="true">${mark}</span><div><b>${esc(name)}</b><small>${esc(note)}</small>${common ? "<em>Grup umum</em>" : ""}</div>${
     link
       ? `<a class="join" href="${link}" target="_blank" rel="noopener" aria-label="${label} ${esc(name)}">${label}${arrow}</a>`
       : `<span class="soon">Segera</span>`
   }</li>`;
 };
 const groupList = (title, id, rows) =>
-  `<h2 id="${id}">${title}</h2><ul class="groups">${rows.map((x) => groupRow("CPNS " + x.singkat + " 2026", x.nama, x.tautan, x.ikon)).join("")}</ul>`;
+  `<h2 id="${id}">${title}</h2><ul class="groups">${rows.map((x) => groupRow("CPNS " + x.singkat + " 2026", x.nama, x.tautan || general, x.ikon, "Gabung", !x.tautan)).join("")}</ul>`;
 const groupPage = {
   file: "grup-cpns-2026.html",
   link: "Grup WhatsApp CPNS",
-  title: "Grup WhatsApp CPNS 2026 per Instansi",
+  title: "Grup WhatsApp CPNS 2026 Semua Instansi",
   description:
-    "Daftar grup WhatsApp CPNS 2026 untuk 24 instansi: Kemenkeu, Kemenkes, Kemenag, Kemenkum, Kejaksaan, Mahkamah Agung, BPS, dan lainnya. Gratis.",
+    "Grup WhatsApp CPNS 2026 gratis untuk pelamar 24 instansi: Kemenkeu, Kemenkes, Kemenag, Kemenkum, Kejaksaan, Mahkamah Agung, BPS, dan lainnya.",
   channelShown: true,
-  body: `<p>Pilih instansi yang Anda lamar, lalu bertukar kabar jadwal, berkas, dan latihan SKD dengan sesama pelamar. Semua grup gratis.</p>
-<p class="notice">Grup ini dikelola ASN L03P TIME, bukan grup resmi instansi.</p>
+  body: `<p>Bertukar kabar jadwal, berkas, dan latihan SKD dengan sesama pelamar CPNS 2026. Gratis untuk pelamar semua instansi.</p>
+<p class="notice">Grup ini dikelola ASN L03P TIME, bukan grup resmi instansi.${shared ? " Tombol bertanda <b>Grup umum</b> membuka satu grup yang sama untuk semua instansi." : ""}</p>
 <h2 id="nasional">Saluran dan grup nasional</h2><ul class="groups">${groupRow("SKD ASN LOOP TIME", "Saluran WhatsApp, kabar dan latihan", channel, "📣", "Ikuti")}${groups.nasional.map((x) => groupRow(x.singkat, x.nama, x.tautan, x.ikon)).join("")}</ul>
 <label class="find" for="cari">Cari instansi<input id="cari" type="search" placeholder="Contoh: Kemenkes" autocomplete="off"></label>
 <p id="kosong" role="status" hidden>Instansi tidak ditemukan. Coba nama lengkapnya.</p>
-${groupList("Grup kementerian", "kementerian", groups.kementerian)}
-${groupList("Grup lembaga", "lembaga", groups.lembaga)}
+${groupList("Kementerian", "kementerian", groups.kementerian)}
+${groupList("Lembaga", "lembaga", groups.lembaga)}
 <p>Daftar ini memuat <b>24 instansi pusat</b> yang membuka CPNS 2026. Pemerintah daerah tidak membuka formasi pada seleksi ini.</p>
 <h2>Aman di dalam grup</h2><ul><li>Jangan pernah membagikan kode OTP, kata sandi SSCASN, atau foto KTP.</li><li>Tidak ada pihak yang bisa menjamin kelulusan. Laporkan ke admin jika ada yang menawarkannya.</li><li>Anggota lain di grup dapat melihat nomor WhatsApp Anda.</li><li>Pastikan setiap kabar di <a href="https://sscasn.bkn.go.id/">SSCASN BKN</a> dan situs resmi instansi.</li></ul>
 <script>

@@ -257,7 +257,7 @@ const guides = [
   ["latihan-tkp.html", "Contoh soal TKP", "Bobot nilai 1 sampai 5"],
   ["ambang-batas-skd-2027.html", "Ambang batas SKD", "TWK 65, TIU 80, TKP 166"],
   ["jadwal-skd-2027.html", "Jadwal SKD 2027", "2 sampai 21 Februari 2027"],
-  ["grup-cpns-2026.html", "Grup WhatsApp CPNS", "Pilih sesuai instansi Anda"],
+  ["grup-cpns-2026.html", "Grup WhatsApp CPNS", "Pelamar semua instansi"],
 ];
 function home() {
   main.innerHTML = `<section class="hero">${homeScore()}
